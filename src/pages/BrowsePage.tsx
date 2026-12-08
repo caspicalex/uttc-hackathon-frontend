@@ -40,7 +40,7 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
 }
 
 function BrowsePage() {
-  const [products, setProducts] = useState<Product[]>(sampleProducts)
+  const [products, setProducts] = useState<Product[]>(import.meta.env.DEV ? sampleProducts : [])
   const [category, setCategory] = useState('すべて')
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useState<string[]>(() => {
@@ -60,6 +60,7 @@ function BrowsePage() {
   })
   const [token, setToken] = useState(() => sessionStorage.getItem('nook-token') ?? '')
   const [backendReady, setBackendReady] = useState(false)
+  const [backendError, setBackendError] = useState('')
   const [activeProduct, setActiveProduct] = useState<Product | null>(null)
   const [conversation, setConversation] = useState<Conversation | null>(null)
   const [toast, setToast] = useState('')
@@ -72,8 +73,11 @@ function BrowsePage() {
       if (!active) return
       setProducts(items)
       setBackendReady(true)
-    }).catch(() => {
-      if (active) setBackendReady(false)
+      setBackendError('')
+    }).catch((reason: unknown) => {
+      if (!active) return
+      setBackendReady(false)
+      setBackendError(reason instanceof Error ? reason.message : '商品を読み込めませんでした')
     })
     return () => { active = false }
   }, [])
@@ -162,6 +166,11 @@ function BrowsePage() {
   }
 
   async function generateDescription(event: MouseEvent<HTMLButtonElement>) {
+    if (!token) {
+      setDialog('login')
+      setAuthMode('register')
+      return
+    }
     const form = event.currentTarget.form
     if (!form) return
     const values = new FormData(form)
@@ -175,7 +184,7 @@ function BrowsePage() {
     setBusy(true)
     setError('')
     try {
-      const result = await api.generateDescription({ title, category: categoryValue, condition })
+      const result = await api.generateDescription({ title, category: categoryValue, condition }, token)
       const description = form.elements.namedItem('description')
       if (description instanceof HTMLTextAreaElement) {
         description.value = result.description
@@ -283,9 +292,9 @@ function BrowsePage() {
       </header>
 
       <main>
-        {!backendReady && (
-          <div className="connection-note" role="status">
-            デモ商品を表示中です。Go APIを起動すると、商品・出品・購入が連携します。
+        {!backendReady && backendError && (
+          <div className="connection-note" role="alert">
+            {backendError}{import.meta.env.DEV && ' デモ商品を表示中です。API接続を確認すると、商品・出品・購入が連携します。'}
           </div>
         )}
         <section className="hero">
@@ -355,7 +364,7 @@ function BrowsePage() {
                 <article className="product-card" key={item.id}>
                   <div className="product-image-wrap">
                     <img className="product-image" src={item.imageUrl || '/placeholder.svg'} alt={item.title} loading={index > 3 ? 'lazy' : 'eager'} />
-                    {item.status === 'sold' && <span className="sold-label">SOLD OUT</span>}
+                    {item.status !== 'available' && <span className="sold-label">{item.status === 'sold' ? 'SOLD OUT' : item.status === 'paused' ? 'PAUSED' : 'IN TRANSACTION'}</span>}
                     <span className="condition-tag">{item.condition === '未使用に近い' ? 'GOOD AS NEW' : 'PRE-LOVED'}</span>
                     <button
                       className={`heart-button ${favorites.includes(item.id) ? 'is-favorite' : ''}`}
@@ -364,8 +373,10 @@ function BrowsePage() {
                     ><Icon name="heart" size={19} /></button>
                     <div className="product-actions">
                       <button onClick={() => void startConversation(item)} disabled={busy || user?.id === item.sellerId}><Icon name="message" size={16} /> 質問する</button>
-                      <button onClick={() => void buyProduct(item)} disabled={busy || item.status === 'sold' || user?.id === item.sellerId}>
-                        {user?.id === item.sellerId ? '出品中' : item.status === 'sold' ? 'SOLD' : '購入する'}
+                      <button onClick={() => void buyProduct(item)} disabled={busy || item.status !== 'available' || user?.id === item.sellerId}>
+                        {user?.id === item.sellerId
+                          ? item.status === 'available' ? '出品中' : item.status === 'sold' ? '売り切れ' : item.status === 'paused' ? '出品停止' : '取引中'
+                          : item.status === 'sold' ? 'SOLD' : item.status === 'paused' ? '出品停止' : item.status === 'in_transaction' ? '取引中' : '購入する'}
                       </button>
                     </div>
                   </div>

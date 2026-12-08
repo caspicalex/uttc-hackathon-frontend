@@ -26,7 +26,11 @@ export default function SellPage() {
     setAiBusy(true)
     setError('')
     try {
-      const result = await api.generateDescription({ title, category, condition })
+      if (!session) {
+        navigate('/login', { state: { from: '/sell' } })
+        return
+      }
+      const result = await api.generateDescription({ title, category, condition }, session.token)
       setDescription(result.description)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '説明文を作成できませんでした')

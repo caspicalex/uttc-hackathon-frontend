@@ -91,8 +91,8 @@ export default function ProductPage() {
               </div>
             ) : (
               <div className="detail-actions">
-                <button className="primary-button" disabled={busy || product.status === 'sold' || session?.user.id === product.sellerId} onClick={() => void purchase()}>
-                  {session?.user.id === product.sellerId ? 'あなたの出品商品' : product.status === 'sold' ? '売り切れ' : busy ? '処理中…' : '購入する'}
+                <button className="primary-button" disabled={busy || product.status !== 'available' || session?.user.id === product.sellerId} onClick={() => void purchase()}>
+                  {session?.user.id === product.sellerId ? 'あなたの出品商品' : product.status === 'sold' ? '売り切れ' : product.status === 'paused' ? '出品停止中' : product.status === 'in_transaction' ? '取引中' : busy ? '処理中…' : '購入する'}
                 </button>
                 <button className="secondary-button" disabled={busy || session?.user.id === product.sellerId} onClick={() => void openConversation()}>出品者に質問する</button>
               </div>

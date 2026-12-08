@@ -24,7 +24,7 @@ export default function AuthPage({ mode }: Props) {
     setError('')
     try {
       const session = await api.authenticate(mode, {
-        ...(isRegister ? { name: String(form.get('name') ?? '') } : {}),
+        ...(isRegister ? { name: String(form.get('name') ?? '').trim() } : {}),
         email: String(form.get('email') ?? ''),
         password: String(form.get('password') ?? ''),
       })

@@ -8,8 +8,15 @@ export type Product = {
   imageUrl: string
   sellerId: string
   sellerName: string
-  status: 'available' | 'sold'
+  status: 'available' | 'in_transaction' | 'sold' | 'paused'
   createdAt: string
+}
+
+type ApiProduct = Omit<Product, 'condition' | 'imageUrl' | 'sellerName' | 'status'> & {
+  quality: string
+  soldStatus: Product['status']
+  imagePath: string
+  sellerUsername: string
 }
 
 export type User = {
@@ -23,6 +30,8 @@ export type AuthResult = {
   user: User
 }
 
+type ApiUser = Omit<User, 'name'> & { username: string }
+
 export type Message = {
   id: string
   senderId: string
@@ -30,6 +39,8 @@ export type Message = {
   text: string
   createdAt: string
 }
+
+type ApiMessage = Omit<Message, 'senderName'> & { senderUsername: string }
 
 export type Conversation = {
   id: string
@@ -41,7 +52,13 @@ export type Conversation = {
   messages: Message[]
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
+type ApiConversation = Omit<Conversation, 'buyerName' | 'sellerName' | 'messages'> & {
+  buyerUsername: string
+  sellerUsername: string
+  messages: ApiMessage[]
+}
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '')).replace(/\/+$/, '')
 
 async function request<T>(
   path: string,
@@ -52,7 +69,19 @@ async function request<T>(
   headers.set('Content-Type', 'application/json')
   if (token) headers.set('Authorization', `Bearer ${token}`)
 
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers })
+  if (!API_BASE_URL) {
+    throw new Error('API接続先が未設定です。VITE_API_BASE_URLを設定してください。')
+  }
+
+  let response: Response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers })
+  } catch (reason) {
+    if (reason instanceof TypeError) {
+      throw new Error('APIに接続できません。API接続先URLとバックエンドのCORS設定を確認してください。')
+    }
+    throw reason
+  }
   const payload: unknown = await response.json()
   if (!response.ok) {
     const message = typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
@@ -63,47 +92,105 @@ async function request<T>(
   return payload as T
 }
 
+function mapProduct(product: ApiProduct): Product {
+  return {
+    id: product.id,
+    title: product.title,
+    description: product.description,
+    price: product.price,
+    category: product.category,
+    condition: product.quality,
+    imageUrl: product.imagePath,
+    sellerId: product.sellerId,
+    sellerName: product.sellerUsername,
+    status: product.soldStatus,
+    createdAt: product.createdAt,
+  }
+}
+
+function mapMessage(message: ApiMessage): Message {
+  return {
+    id: message.id,
+    senderId: message.senderId,
+    senderName: message.senderUsername,
+    text: message.text,
+    createdAt: message.createdAt,
+  }
+}
+
+function mapConversation(conversation: ApiConversation): Conversation {
+  return {
+    id: conversation.id,
+    productId: conversation.productId,
+    buyerId: conversation.buyerId,
+    buyerName: conversation.buyerUsername,
+    sellerId: conversation.sellerId,
+    sellerName: conversation.sellerUsername,
+    messages: conversation.messages.map(mapMessage),
+  }
+}
+
 export const api = {
-  products: () => request<Product[]>('/api/products'),
-  product: (productId: string) => request<Product>(`/api/products/${productId}`),
-  myProducts: (token: string) => request<Product[]>('/api/me/products', {}, token),
-  myPurchases: (token: string) => request<Product[]>('/api/me/purchases', {}, token),
-  conversations: (token: string) => request<Conversation[]>('/api/conversations', {}, token),
+  products: async () => (await request<ApiProduct[]>('/api/products')).map(mapProduct),
+  product: async (productId: string) => mapProduct(await request<ApiProduct>(`/api/products/${productId}`)),
+  myProducts: async (token: string) => (await request<ApiProduct[]>('/api/me/products', {}, token)).map(mapProduct),
+  myPurchases: async (token: string) => (await request<ApiProduct[]>('/api/me/purchases', {}, token)).map(mapProduct),
+  conversations: async (token: string) => (await request<ApiConversation[]>('/api/conversations', {}, token)).map(mapConversation),
   messages: (conversationId: string, token: string) =>
-    request<Message[]>(`/api/conversations/${conversationId}/messages`, {}, token),
-  authenticate: (mode: 'login' | 'register', input: {
+    request<ApiMessage[]>(`/api/conversations/${conversationId}/messages`, {}, token).then((messages) => messages.map(mapMessage)),
+  authenticate: async (mode: 'login' | 'register', input: {
     name?: string
     email: string
     password: string
-  }) => request<AuthResult>(`/api/auth/${mode}`, {
-    method: 'POST',
-    body: JSON.stringify(input),
-  }),
-  createProduct: (input: Partial<Product>, token: string) =>
-    request<Product>('/api/products', {
+  }): Promise<AuthResult> => {
+    const body = mode === 'register'
+      ? { username: input.name, email: input.email, password: input.password }
+      : { email: input.email, password: input.password }
+    const result = await request<{ token: string; user: ApiUser }>(`/api/auth/${mode}`, {
       method: 'POST',
-      body: JSON.stringify(input),
-    }, token),
-  purchase: (productId: string, token: string) =>
-    request<Product>(`/api/products/${productId}/purchase`, {
+      body: JSON.stringify(body),
+    })
+    return {
+      token: result.token,
+      user: { id: result.user.id, name: result.user.username, email: result.user.email },
+    }
+  },
+  createProduct: async (input: Partial<Product>, token: string) =>
+    mapProduct(await request<ApiProduct>('/api/products', {
       method: 'POST',
-    }, token),
-  createConversation: (productId: string, token: string) =>
-    request<Conversation>('/api/conversations', {
+      body: JSON.stringify({
+        title: input.title,
+        description: input.description,
+        price: input.price,
+        category: input.category,
+        quality: input.condition,
+        imagePath: input.imageUrl,
+      }),
+    }, token)),
+  purchase: async (productId: string, token: string) =>
+    mapProduct(await request<ApiProduct>(`/api/products/${productId}/purchase`, {
+      method: 'POST',
+    }, token)),
+  createConversation: async (productId: string, token: string) =>
+    mapConversation(await request<ApiConversation>('/api/conversations', {
       method: 'POST',
       body: JSON.stringify({ productId }),
-    }, token),
-  sendMessage: (conversationId: string, text: string, token: string) =>
-    request<Message>(`/api/conversations/${conversationId}/messages`, {
+    }, token)),
+  sendMessage: async (conversationId: string, text: string, token: string) =>
+    mapMessage(await request<ApiMessage>(`/api/conversations/${conversationId}/messages`, {
       method: 'POST',
       body: JSON.stringify({ text }),
-    }, token),
+    }, token)),
   generateDescription: (input: {
     title: string
     category: string
     condition: string
-  }) => request<{ description: string }>('/api/ai/description', {
+  }, token: string) => request<{ description: string }>('/api/ai/description', {
     method: 'POST',
-    body: JSON.stringify(input),
-  }),
+    body: JSON.stringify({
+      title: input.title,
+      category: input.category,
+      quality: input.condition,
+    }),
+  }, token),
 }

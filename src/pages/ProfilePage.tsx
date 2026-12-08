@@ -88,7 +88,7 @@ function ProductStrip({ products }: { products: Product[] }) {
       {products.map((product) => (
         <Link className="profile-product" to={`/purchase/${product.id}`} key={product.id}>
           <img src={product.imageUrl || '/placeholder.svg'} alt="" />
-          <span><strong>{product.title}</strong><small>¥{product.price.toLocaleString()} · {product.status === 'sold' ? '売り切れ' : '出品中'}</small></span>
+          <span><strong>{product.title}</strong><small>¥{product.price.toLocaleString()} · {product.status === 'available' ? '出品中' : product.status === 'sold' ? '売り切れ' : product.status === 'paused' ? '出品停止中' : '取引中'}</small></span>
         </Link>
       ))}
     </div>
