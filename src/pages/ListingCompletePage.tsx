@@ -15,7 +15,10 @@ export default function ListingCompletePage() {
   return (
     <PageFrame eyebrow="LISTING COMPLETE" title="出品が完了しました" description="商品が一覧に公開されました。">
       <section className="completion-card">
-        <span className="completion-mark" aria-hidden="true">✓</span>
+        <div className="listing-completion-success">
+          <span className="completion-mark" aria-hidden="true">✓</span>
+          <h2>出品完了</h2>
+        </div>
         <p>新しい持ち主との出会いをお待ちください。</p>
         <Link className="completion-product" to={`/products/${product.id}`}>
           <img src={product.imageUrl || '/placeholder.svg'} alt="" />

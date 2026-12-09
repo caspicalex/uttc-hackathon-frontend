@@ -18,6 +18,9 @@ export default function MessagesPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const token = session?.token ?? ''
+  const selectedThread = threads.find((thread) => thread.id === selectedId)
+  const selectedProductId = selectedThread?.productId
+  const selectedProduct = products.find((item) => item.id === selectedProductId)
 
   useEffect(() => {
     if (!token) {
@@ -42,6 +45,21 @@ export default function MessagesPage() {
       })
     return () => { active = false }
   }, [navigate, selectedId, setSearchParams, token])
+
+  useEffect(() => {
+    if (!selectedProductId || selectedProduct) return
+    let active = true
+    api.product(selectedProductId)
+      .then((product) => {
+        if (active) setProducts((current) => current.some((item) => item.id === product.id)
+          ? current
+          : [...current, product])
+      })
+      .catch((reason: unknown) => {
+        if (active) setError(reason instanceof Error ? reason.message : '会話の商品情報を読み込めませんでした')
+      })
+    return () => { active = false }
+  }, [selectedProduct, selectedProductId])
 
   useEffect(() => {
     if (!token || !selectedId) {
@@ -75,8 +93,6 @@ export default function MessagesPage() {
     }
   }, [selectedId, token])
 
-  const selectedThread = threads.find((thread) => thread.id === selectedId)
-  const selectedProduct = products.find((item) => item.id === selectedThread?.productId)
   const orderedThreads = useMemo(() => [...threads].sort((a, b) => {
     const aTime = a.messages.at(-1)?.createdAt ?? ''
     const bTime = b.messages.at(-1)?.createdAt ?? ''

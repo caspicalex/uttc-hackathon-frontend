@@ -85,8 +85,8 @@ export default function SellPage() {
       ) : (
         <form className="standalone-form sell-form" onSubmit={(event) => void submit(event)}>
           <ol className="listing-steps" aria-label="出品の進行状況">
-            <li className={step === 1 ? 'current' : 'done'}><span>1</span>商品情報</li>
-            <li className={step === 2 ? 'current' : ''}><span>2</span>内容確認</li>
+            <li className={step === 1 ? 'current' : 'done'}><span>1</span><span className="listing-step-label">情報登録</span></li>
+            <li className={step === 2 ? 'current' : ''}><span>2</span><span className="listing-step-label">内容確認</span></li>
           </ol>
           {step === 1 ? (
             <>

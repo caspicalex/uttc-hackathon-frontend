@@ -10,6 +10,7 @@ export default function ProductPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const session = getSession()
+  const isDemoProduct = sampleProducts.some((item) => item.id === id)
   const [product, setProduct] = useState<Product | null>(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -83,13 +84,14 @@ export default function ProductPage() {
             <p className="detail-seller">出品者 <strong>{product.sellerName}</strong></p>
             <p className="detail-description">{product.description}</p>
             <p className="detail-price">¥{product.price.toLocaleString()} <small>送料込み</small></p>
+            {isDemoProduct && <p className="profile-empty">デモ商品は表示専用です。APIに接続し、データベースに登録された商品をご利用ください。</p>}
             {session?.user.id === product.sellerId && <p className="profile-empty">あなたが出品した商品です。</p>}
             {error && <p className="page-error" role="alert">{error}</p>}
             <div className="detail-actions">
-              <button className="primary-button" disabled={busy || product.status !== 'available' || session?.user.id === product.sellerId} onClick={() => void purchase()}>
+              <button className="primary-button" disabled={busy || isDemoProduct || product.status !== 'available' || session?.user.id === product.sellerId} onClick={() => void purchase()}>
                 {session?.user.id === product.sellerId ? 'あなたの出品商品' : product.status === 'sold' ? '売り切れ' : product.status === 'paused' ? '出品停止中' : product.status === 'in_transaction' ? '取引中' : busy ? '処理中…' : '購入する'}
               </button>
-              <button className="secondary-button" disabled={busy || session?.user.id === product.sellerId} onClick={() => void openConversation()}>出品者に質問する</button>
+              <button className="secondary-button" disabled={busy || isDemoProduct || session?.user.id === product.sellerId} onClick={() => void openConversation()}>出品者に質問する</button>
             </div>
           </div>
         </article>

@@ -23,6 +23,7 @@ export type User = {
   id: string
   name: string
   email: string
+  avatarData?: string
 }
 
 export type AuthResult = {
@@ -152,9 +153,19 @@ export const api = {
     })
     return {
       token: result.token,
-      user: { id: result.user.id, name: result.user.username, email: result.user.email },
+      user: {
+        id: result.user.id,
+        name: result.user.username,
+        email: result.user.email,
+        ...(result.user.avatarData ? { avatarData: result.user.avatarData } : {}),
+      },
     }
   },
+  updateAvatar: (avatarData: string, token: string) =>
+    request<{ avatarData: string }>('/api/me/avatar', {
+      method: 'PUT',
+      body: JSON.stringify({ avatarData }),
+    }, token),
   createProduct: async (input: Partial<Product>, token: string) =>
     mapProduct(await request<ApiProduct>('/api/products', {
       method: 'POST',

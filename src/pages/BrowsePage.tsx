@@ -373,8 +373,8 @@ function BrowsePage() {
                       onClick={() => toggleFavorite(item.id)}
                     ><Icon name="heart" size={19} /></button>
                     <div className="product-actions">
-                      <button onClick={() => void startConversation(item)} disabled={busy || user?.id === item.sellerId}><Icon name="message" size={16} /> 質問する</button>
-                      <button onClick={() => void buyProduct(item)} disabled={busy || item.status !== 'available' || user?.id === item.sellerId}>
+                      <button onClick={() => void startConversation(item)} disabled={busy || !backendReady || user?.id === item.sellerId}><Icon name="message" size={16} /> 質問する</button>
+                      <button onClick={() => void buyProduct(item)} disabled={busy || !backendReady || item.status !== 'available' || user?.id === item.sellerId}>
                         {user?.id === item.sellerId
                           ? item.status === 'available' ? '出品中' : item.status === 'sold' ? '売り切れ' : item.status === 'paused' ? '出品停止' : '取引中'
                           : item.status === 'sold' ? 'SOLD' : item.status === 'paused' ? '出品停止' : item.status === 'in_transaction' ? '取引中' : '購入する'}
