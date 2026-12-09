@@ -1,6 +1,8 @@
 import type { FormEvent, MouseEvent } from 'react'
-import Icon from '../../components/Icon'
-import type { Conversation, Product, User } from '../../lib/api'
+import Icon from '../../../components/Icon'
+import type { User } from '../../auth/types'
+import type { Conversation } from '../../messages/types'
+import type { Product } from '../types'
 
 export type BrowseDialogName = 'login' | 'sell' | 'chat'
 export type BrowseAuthMode = 'login' | 'register'
@@ -80,7 +82,7 @@ const BrowseDialog = ({
             <label>価格（円）<input name="price" type="number" min="1" required placeholder="3000" /></label>
             <label>写真URL <input name="imageUrl" type="url" placeholder="https://..." /></label>
             <label>商品説明<textarea name="description" rows={3} required placeholder="商品の魅力や状態を教えてください" /></label>
-            <button className="ai-generate" type="button" onClick={(event) => void onGenerateDescription(event)} disabled={busy}><Icon name="sparkle" size={17} /> AIで説明文をつくる</button>
+            <button className="ai-generate" type="button" title="商品情報をもとにAIが説明文案を作成します" onClick={(event) => void onGenerateDescription(event)} disabled={busy}><Icon name="sparkle" size={17} /> AIで説明文をつくる</button>
             {error && <p className="form-error" role="alert">{error}</p>}
             <button className="form-submit" disabled={busy}>{busy ? '処理中…' : '出品する'}</button>
           </form>

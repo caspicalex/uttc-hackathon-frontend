@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import PageFrame from '../components/PageFrame'
-import { api } from '../lib/api'
-import type { Product } from '../lib/api'
-import { getSession } from '../lib/session'
-import { sampleProducts } from '../lib/sampleProducts'
+import PageFrame from '../../../components/PageFrame'
+import { createConversation } from '../../messages/api/messages'
+import { purchaseProduct } from '../../purchase/api/purchase'
+import { getProduct } from '../api/products'
+import type { Product } from '../types'
+import { sampleProducts } from '../data/sampleProducts'
+import { getSession } from '../../../utils/session'
+import { recordProductView } from '../../../utils/productHistory'
 
 const ProductPage = () => {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const session = getSession()
+  const userId = session?.user.id
   const isDemoProduct = sampleProducts.some((item) => item.id === id)
   const [product, setProduct] = useState<Product | null>(null)
   const [loading, setLoading] = useState(true)
@@ -19,8 +23,11 @@ const ProductPage = () => {
   useEffect(() => {
     let active = true
     setLoading(true)
-    api.product(id).then((item) => {
-      if (active) setProduct(item)
+    getProduct(id).then((item) => {
+      if (active) {
+        setProduct(item)
+        if (userId) recordProductView(userId, item)
+      }
     }).catch((reason: unknown) => {
       const demoItem = sampleProducts.find((item) => item.id === id)
       if (active && demoItem) setProduct(demoItem)
@@ -29,7 +36,7 @@ const ProductPage = () => {
       if (active) setLoading(false)
     })
     return () => { active = false }
-  }, [id])
+  }, [id, userId])
 
   const purchase = async () => {
     if (!session) {
@@ -39,7 +46,7 @@ const ProductPage = () => {
     setBusy(true)
     setError('')
     try {
-      const updated = await api.purchase(id, session.token)
+      const updated = await purchaseProduct(id, session.token)
       navigate(`/purchase/complete/${updated.id}`, {
         replace: true,
         state: { product: updated },
@@ -61,7 +68,7 @@ const ProductPage = () => {
     setBusy(true)
     setError('')
     try {
-      const thread = await api.createConversation(product.id, session.token)
+      const thread = await createConversation(product.id, session.token)
       navigate(`/messages?conversationId=${thread.id}`)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '会話を開始できませんでした')
@@ -71,7 +78,7 @@ const ProductPage = () => {
   }
 
   return (
-    <PageFrame eyebrow="ITEM DETAILS" title="商品の詳細" description="気になることは、購入前に出品者へ質問できます。">
+    <PageFrame eyebrow="ITEM DETAILS" title="商品の詳細" description="商品を開いただけでは会話は始まりません。「出品者にメッセージする」からスレッドを作成し、最初のメッセージを送信できます。">
       {loading ? (
         <div className="page-card loading-card">商品を読み込んでいます…</div>
       ) : !product ? (
@@ -92,7 +99,7 @@ const ProductPage = () => {
               <button className="primary-button" disabled={busy || isDemoProduct || product.status !== 'available' || session?.user.id === product.sellerId} onClick={() => void purchase()}>
                 {session?.user.id === product.sellerId ? 'あなたの出品商品' : product.status === 'sold' ? '売り切れ' : product.status === 'paused' ? '出品停止中' : product.status === 'in_transaction' ? '取引中' : busy ? '処理中…' : '購入する'}
               </button>
-              <button className="secondary-button" disabled={busy || isDemoProduct || session?.user.id === product.sellerId} onClick={() => void openConversation()}>出品者に質問する</button>
+              <button className="secondary-button" disabled={busy || isDemoProduct || session?.user.id === product.sellerId} onClick={() => void openConversation()}>出品者にメッセージする</button>
             </div>
           </div>
         </article>

@@ -1,6 +1,6 @@
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
-import PageFrame from '../components/PageFrame'
-import type { Product } from '../lib/api'
+import PageFrame from '../../../components/PageFrame'
+import type { Product } from '../../products/types'
 
 const ListingCompletePage = () => {
   const { id = '' } = useParams()

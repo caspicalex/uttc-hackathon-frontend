@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import Icon from '../../components/Icon'
-import type { Product, User } from '../../lib/api'
+import Icon from '../../../components/Icon'
+import type { User } from '../../auth/types'
+import type { Product } from '../types'
 
 type Props = {
   products: Product[]
@@ -44,11 +45,12 @@ const BrowseProductGrid = ({
             <button
               className={`heart-button ${favorites.includes(item.id) ? 'is-favorite' : ''}`}
               aria-label={favorites.includes(item.id) ? 'お気に入りを解除' : 'お気に入りに追加'}
+              title={favorites.includes(item.id) ? 'お気に入りを解除' : 'お気に入りに追加'}
               onClick={() => onToggleFavorite(item.id)}
             ><Icon name="heart" size={19} /></button>
             <div className="product-actions">
               <button onClick={() => onStartConversation(item)} disabled={busy || !backendReady || user?.id === item.sellerId}>
-                <Icon name="message" size={16} /> 質問する
+                <Icon name="message" size={16} /> メッセージする
               </button>
               <button onClick={() => onBuyProduct(item)} disabled={busy || !backendReady || item.status !== 'available' || user?.id === item.sellerId}>
                 {user?.id === item.sellerId

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
-import PageFrame from '../components/PageFrame'
-import { api } from '../lib/api'
-import type { Product } from '../lib/api'
-import { getSession } from '../lib/session'
+import PageFrame from '../../../components/PageFrame'
+import { createConversation } from '../../messages/api/messages'
+import type { Product } from '../../products/types'
+import { getSession } from '../../../utils/session'
 
 const PurchaseCompletePage = () => {
   const { id = '' } = useParams()
@@ -29,7 +29,7 @@ const PurchaseCompletePage = () => {
     setBusy(true)
     setError('')
     try {
-      const thread = await api.createConversation(purchasedProduct.id, session.token)
+      const thread = await createConversation(purchasedProduct.id, session.token)
       navigate(`/messages?conversationId=${thread.id}`)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '取引メッセージを開けませんでした')

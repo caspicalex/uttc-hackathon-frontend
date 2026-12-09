@@ -1,4 +1,4 @@
-type IconName = 'search' | 'heart' | 'bag' | 'sparkle' | 'message' | 'close' | 'arrow' | 'leaf'
+type IconName = 'search' | 'heart' | 'bag' | 'sparkle' | 'message' | 'bell' | 'user' | 'close' | 'arrow' | 'leaf'
 
 type Props = {
   name: IconName

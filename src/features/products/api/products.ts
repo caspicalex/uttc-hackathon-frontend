@@ -1,0 +1,34 @@
+import { apiRequest } from '../../../utils/apiClient'
+import type { Product } from '../types'
+
+export type ApiProduct = Omit<Product, 'condition' | 'imageUrl' | 'sellerName' | 'status'> & {
+  quality: string
+  soldStatus: Product['status']
+  imagePath: string
+  sellerUsername: string
+}
+
+export const mapApiProduct = (product: ApiProduct): Product => ({
+  id: product.id,
+  title: product.title,
+  description: product.description,
+  price: product.price,
+  category: product.category,
+  condition: product.quality,
+  imageUrl: product.imagePath,
+  sellerId: product.sellerId,
+  sellerName: product.sellerUsername,
+  status: product.soldStatus,
+  createdAt: product.createdAt,
+})
+
+export const getProducts = async () => (await apiRequest<ApiProduct[]>('/api/products')).map(mapApiProduct)
+
+export const getProduct = async (productId: string) =>
+  mapApiProduct(await apiRequest<ApiProduct>(`/api/products/${productId}`))
+
+export const getMyProducts = async (token: string) =>
+  (await apiRequest<ApiProduct[]>('/api/me/products', {}, token)).map(mapApiProduct)
+
+export const getMyPurchases = async (token: string) =>
+  (await apiRequest<ApiProduct[]>('/api/me/purchases', {}, token)).map(mapApiProduct)

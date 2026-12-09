@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import HeaderActions from './HeaderActions'
+import { getSession } from '../utils/session'
 
 type Props = {
   eyebrow: string
@@ -9,6 +11,8 @@ type Props = {
 }
 
 const PageFrame = ({ eyebrow, title, description, children }: Props) => {
+  const session = getSession()
+
   return (
     <div className="inner-page">
       <header className="inner-header">
@@ -16,12 +20,7 @@ const PageFrame = ({ eyebrow, title, description, children }: Props) => {
           <span className="brand-mark" aria-hidden="true">n</span>
           <span>nook<span className="brand-period">.</span></span>
         </Link>
-        <nav aria-label="ページメニュー">
-          <Link to="/browse">商品を探す</Link>
-          <Link to="/messages">メッセージ</Link>
-          <Link to="/profile">マイページ</Link>
-          <Link className="inner-header-sell" to="/sell">＋ 出品する</Link>
-        </nav>
+        <HeaderActions user={session?.user ?? null} token={session?.token ?? ''} />
       </header>
       <main className="inner-content">
         <div className="inner-heading">

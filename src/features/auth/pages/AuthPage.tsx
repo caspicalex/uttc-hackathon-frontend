@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { api } from '../lib/api'
-import { saveSession } from '../lib/session'
-import PageFrame from '../components/PageFrame'
+import { authenticate } from '../api/auth'
+import { saveSession } from '../../../utils/session'
+import PageFrame from '../../../components/PageFrame'
 
 type Props = {
   mode: 'login' | 'register'
@@ -23,7 +23,7 @@ const AuthPage = ({ mode }: Props) => {
     setBusy(true)
     setError('')
     try {
-      const session = await api.authenticate(mode, {
+      const session = await authenticate(mode, {
         ...(isRegister ? { name: String(form.get('name') ?? '').trim() } : {}),
         email: String(form.get('email') ?? ''),
         password: String(form.get('password') ?? ''),

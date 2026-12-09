@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import PageFrame from '../components/PageFrame'
-import { api } from '../lib/api'
-import { getSession } from '../lib/session'
+import PageFrame from '../../../components/PageFrame'
+import { createProduct, generateDescription as generateProductDescription } from '../api/listing'
+import { getSession } from '../../../utils/session'
+import { productCategories } from '../../products/data/categories'
 
-const categories = ['ファッション', 'インテリア', '家電・カメラ', 'キッチン']
 const conditions = ['新品、未使用', '未使用に近い', '目立った傷や汚れなし', 'やや傷や汚れあり']
 
 const SellPage = () => {
@@ -33,7 +33,7 @@ const SellPage = () => {
         navigate('/login', { state: { from: '/sell' } })
         return
       }
-      const result = await api.generateDescription({ title, category, condition }, session.token)
+      const result = await generateProductDescription({ title, category, condition }, session.token)
       setDescription(result.description)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '説明文を作成できませんでした')
@@ -56,7 +56,7 @@ const SellPage = () => {
     setBusy(true)
     setError('')
     try {
-      const item = await api.createProduct({
+      const item = await createProduct({
         title,
         description,
         category,
@@ -93,13 +93,13 @@ const SellPage = () => {
             <>
               <label>商品名<input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={100} placeholder="例：お気に入りのマグカップ" /></label>
               <div className="standalone-columns">
-                <label>カテゴリ<select value={category} onChange={(event) => setCategory(event.target.value)} required><option value="" disabled>選択してください</option>{categories.map((value) => <option key={value}>{value}</option>)}</select></label>
+                <label>カテゴリ<select value={category} onChange={(event) => setCategory(event.target.value)} required><option value="" disabled>選択してください</option>{productCategories.map((value) => <option key={value}>{value}</option>)}</select></label>
                 <label>商品の状態<select value={condition} onChange={(event) => setCondition(event.target.value)}>{conditions.map((value) => <option key={value}>{value}</option>)}</select></label>
               </div>
               <label>価格（円）<input type="number" min="1" max="10000000" value={price} onChange={(event) => setPrice(event.target.value)} required placeholder="3000" /></label>
               <label>写真URL <input type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://..." /></label>
               <label>商品説明<textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={5} maxLength={2000} required placeholder="商品の魅力や状態を教えてください" /></label>
-              <button className="ai-generate" type="button" disabled={aiBusy} onClick={() => void generateDescription()}>
+              <button className="ai-generate" type="button" title="商品情報をもとにGeminiが説明文案を作成します" disabled={aiBusy} onClick={() => void generateDescription()}>
                 ✳ {aiBusy ? 'Geminiが作成中…' : 'AIで説明文をつくる'}
               </button>
             </>

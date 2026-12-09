@@ -1,4 +1,4 @@
-import type { User } from './api'
+import type { User } from '../features/auth/types'
 
 export type Session = {
   token: string

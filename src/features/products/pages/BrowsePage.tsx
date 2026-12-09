@@ -1,15 +1,24 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
-import BrowseDialog, { type BrowseAuthMode, type BrowseDialogName } from './browse/BrowseDialog'
-import BrowseProductGrid from './browse/BrowseProductGrid'
-import Icon from '../components/Icon'
-import { api } from '../lib/api'
-import type { Conversation, Message, Product, User } from '../lib/api'
-import { sampleProducts } from '../lib/sampleProducts'
-import '../App.css'
+import BrowseDialog, { type BrowseAuthMode, type BrowseDialogName } from '../components/BrowseDialog'
+import BrowseProductGrid from '../components/BrowseProductGrid'
+import Icon from '../../../components/Icon'
+import { authenticate } from '../../auth/api/auth'
+import type { User } from '../../auth/types'
+import { createConversation, getMessages, sendMessage as sendConversationMessage } from '../../messages/api/messages'
+import type { Conversation, Message } from '../../messages/types'
+import { generateDescription as generateProductDescription, createProduct } from '../../listing/api/listing'
+import { purchaseProduct } from '../../purchase/api/purchase'
+import { getProducts } from '../api/products'
+import type { Product } from '../types'
+import { browseCategoryItems, productCategories } from '../data/categories'
+import { sampleProducts } from '../data/sampleProducts'
+import '../../../App.css'
+import HeaderActions from '../../../components/HeaderActions'
+import { markConversationRead } from '../../../utils/messageReadState'
 
-const categories = ['すべて', 'ファッション', 'インテリア', '家電・カメラ', 'キッチン']
+const categories = productCategories
 
 const BrowsePage = () => {
   const [products, setProducts] = useState<Product[]>(import.meta.env.DEV ? sampleProducts : [])
@@ -41,7 +50,7 @@ const BrowsePage = () => {
 
   useEffect(() => {
     let active = true
-    api.products().then((items) => {
+    getProducts().then((items) => {
       if (!active) return
       setProducts(items)
       setBackendReady(true)
@@ -91,7 +100,7 @@ const BrowsePage = () => {
     setError('')
     const form = new FormData(event.currentTarget)
     try {
-      const result = await api.authenticate(authMode, {
+      const result = await authenticate(authMode, {
         ...(authMode === 'register' ? { name: String(form.get('name') ?? '') } : {}),
         email: String(form.get('email') ?? ''),
         password: String(form.get('password') ?? ''),
@@ -120,7 +129,7 @@ const BrowsePage = () => {
     setError('')
     const form = new FormData(event.currentTarget)
     try {
-      const item = await api.createProduct({
+      const item = await createProduct({
         title: String(form.get('title') ?? ''),
         description: String(form.get('description') ?? ''),
         price: Number(form.get('price')),
@@ -157,7 +166,7 @@ const BrowsePage = () => {
     setBusy(true)
     setError('')
     try {
-      const result = await api.generateDescription({ title, category: categoryValue, condition }, token)
+      const result = await generateProductDescription({ title, category: categoryValue, condition }, token)
       const description = form.elements.namedItem('description')
       if (description instanceof HTMLTextAreaElement) {
         description.value = result.description
@@ -178,7 +187,7 @@ const BrowsePage = () => {
     }
     setBusy(true)
     try {
-      const updated = await api.purchase(item.id, token)
+      const updated = await purchaseProduct(item.id, token)
       setProducts((current) => current.map((product) => product.id === updated.id ? updated : product))
       setToast('購入しました。取引メッセージを送れます')
     } catch (reason) {
@@ -197,10 +206,13 @@ const BrowsePage = () => {
     setBusy(true)
     setError('')
     try {
-      const thread = await api.createConversation(item.id, token)
+      const thread = await createConversation(item.id, token)
+      const messages = await getMessages(thread.id, token)
+      const hydratedThread = { ...thread, messages }
       setActiveProduct(item)
-      setConversation(thread)
+      setConversation(hydratedThread)
       setDialog('chat')
+      markConversationRead(thread.id, user?.id ?? '', messages.at(-1)?.id)
     } catch (reason) {
       setToast(reason instanceof Error ? reason.message : 'メッセージを開始できませんでした')
     } finally {
@@ -217,10 +229,11 @@ const BrowsePage = () => {
     if (!text) return
     setBusy(true)
     try {
-      const sent: Message = await api.sendMessage(conversation.id, text, token)
+      const sent: Message = await sendConversationMessage(conversation.id, text, token)
       setConversation((current) => current
         ? { ...current, messages: [...current.messages, sent] }
         : current)
+      markConversationRead(conversation.id, user?.id ?? '', sent.id)
       formElement.reset()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '送信できませんでした')
@@ -246,22 +259,7 @@ const BrowsePage = () => {
           />
           <kbd>⌘ K</kbd>
         </div>
-        <nav className="header-actions" aria-label="メインメニュー">
-          <Link className="nav-link" to="/browse#items"><Icon name="bag" size={18} /><span>商品を探す</span></Link>
-          <Link className="nav-link" to="/messages"><Icon name="message" size={18} /><span>メッセージ</span></Link>
-          <button className="icon-button favorite-link" onClick={() => setToast(`お気に入り ${favorites.length} 件`)}>
-            <Icon name="heart" size={19} /><span>お気に入り</span>
-            {favorites.length > 0 && <b className="favorite-count">{favorites.length}</b>}
-          </button>
-          {user ? (
-            <Link className="profile-button" to="/profile">
-              <span className="avatar">{user.name.slice(0, 1)}</span><span>{user.name}</span>
-            </Link>
-          ) : (
-            <Link className="login-button" to="/login">ログイン</Link>
-          )}
-          <Link className="sell-button" to="/sell"><span>＋</span> 出品する</Link>
-        </nav>
+        <HeaderActions user={user} token={token} />
       </header>
 
       <main>
@@ -304,19 +302,13 @@ const BrowsePage = () => {
             <span className="category-hint">気になるカテゴリを選んでください <Icon name="arrow" size={16} /></span>
           </div>
           <div className="category-list">
-            {[
-              ['すべて', '✳', 'all'],
-              ['ファッション', '◌', 'fashion'],
-              ['インテリア', '⌂', 'interior'],
-              ['家電・カメラ', '◎', 'camera'],
-              ['キッチン', '♧', 'kitchen'],
-            ].map(([label, icon, className]) => (
+            {browseCategoryItems.map(({ value, icon, className }) => (
               <button
-                key={label}
-                className={`category-chip ${category === label ? 'selected' : ''}`}
-                onClick={() => setCategory(label)}
+                key={value}
+                className={`category-chip ${category === value ? 'selected' : ''}`}
+                onClick={() => setCategory(value)}
               >
-                <span className={`category-icon ${className}`}>{icon}</span>{label}
+                <span className={`category-icon ${className}`}>{icon}</span>{value}
               </button>
             ))}
           </div>

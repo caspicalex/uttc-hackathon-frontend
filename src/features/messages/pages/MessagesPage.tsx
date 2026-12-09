@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import PageFrame from '../components/PageFrame'
-import { api } from '../lib/api'
-import type { Conversation, Message, Product } from '../lib/api'
-import { getSession } from '../lib/session'
+import PageFrame from '../../../components/PageFrame'
+import { getConversations, getMessages, sendMessage } from '../api/messages'
+import type { Conversation, Message } from '../types'
+import { getProduct, getProducts } from '../../products/api/products'
+import type { Product } from '../../products/types'
+import { getSession } from '../../../utils/session'
+import { isConversationUnread, markConversationRead } from '../../../utils/messageReadState'
 
 const MessagesPage = () => {
   const session = getSession()
@@ -18,6 +21,7 @@ const MessagesPage = () => {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const token = session?.token ?? ''
+  const userId = session?.user.id ?? ''
   const selectedThread = threads.find((thread) => thread.id === selectedId)
   const selectedProductId = selectedThread?.productId
   const selectedProduct = products.find((item) => item.id === selectedProductId)
@@ -28,7 +32,7 @@ const MessagesPage = () => {
       return
     }
     let active = true
-    Promise.all([api.conversations(token), api.products()])
+    Promise.all([getConversations(token), getProducts()])
       .then(([conversationList, productList]) => {
         if (!active) return
         setThreads(conversationList)
@@ -49,7 +53,7 @@ const MessagesPage = () => {
   useEffect(() => {
     if (!selectedProductId || selectedProduct) return
     let active = true
-    api.product(selectedProductId)
+    getProduct(selectedProductId)
       .then((product) => {
         if (active) setProducts((current) => current.some((item) => item.id === product.id)
           ? current
@@ -72,9 +76,10 @@ const MessagesPage = () => {
       if (inFlight) return
       inFlight = true
       try {
-        const latest = await api.messages(selectedId, token)
+        const latest = await getMessages(selectedId, token)
         if (active) {
           setMessages(latest)
+          markConversationRead(selectedId, userId, latest.at(-1)?.id)
           setThreads((current) => current.map((thread) => thread.id === selectedId
             ? { ...thread, messages: latest }
             : thread))
@@ -91,7 +96,7 @@ const MessagesPage = () => {
       active = false
       window.clearInterval(timer)
     }
-  }, [selectedId, token])
+  }, [selectedId, token, userId])
 
   const orderedThreads = useMemo(() => [...threads].sort((a, b) => {
     const aTime = a.messages.at(-1)?.createdAt ?? ''
@@ -105,11 +110,12 @@ const MessagesPage = () => {
     setBusy(true)
     setError('')
     try {
-      const sent = await api.sendMessage(selectedId, draft.trim(), token)
+      const sent = await sendMessage(selectedId, draft.trim(), token)
       setMessages((current) => [...current, sent])
       setThreads((current) => current.map((thread) => thread.id === selectedId
         ? { ...thread, messages: [...thread.messages, sent] }
         : thread))
+      markConversationRead(selectedId, userId, sent.id)
       setDraft('')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '送信できませんでした')
@@ -121,25 +127,30 @@ const MessagesPage = () => {
 
   return (
     <PageFrame eyebrow="YOUR CONVERSATIONS" title="メッセージ" description="商品ごとの会話は購入前から取引完了まで同じスレッドで続きます。">
+      {error && <p className="page-error messages-page-error" role="alert">{error}</p>}
       <section className="inbox-layout" aria-label="メッセージ一覧と会話">
         <aside className="thread-list" aria-label="会話一覧">
           <h2>会話一覧 <span>{threads.length}</span></h2>
           {loading && <p className="thread-empty">読み込み中…</p>}
           {!loading && orderedThreads.length === 0 && (
-            <p className="thread-empty">まだ会話はありません。<Link to="/browse">商品を探す</Link></p>
+            <div className="thread-empty thread-empty-action">
+              <p>会話は商品ごとに作成されます。商品を開いただけでは始まらないため、商品一覧の「メッセージする」から出品者に連絡してください。</p>
+              <Link className="secondary-button" to="/browse#items">商品を探す</Link>
+            </div>
           )}
           {orderedThreads.map((thread) => {
             const item = products.find((product) => product.id === thread.productId)
             const otherName = session?.user.id === thread.sellerId ? thread.buyerName : thread.sellerName
+            const unread = isConversationUnread(thread, userId)
             return (
               <button
-                className={`thread-option${thread.id === selectedId ? ' selected' : ''}`}
+                className={`thread-option${thread.id === selectedId ? ' selected' : ''}${unread ? ' unread' : ''}`}
                 key={thread.id}
                 onClick={() => setSearchParams({ conversationId: thread.id })}
               >
                 <span className="thread-avatar">{otherName.slice(0, 1)}</span>
                 <span className="thread-summary">
-                  <strong>{otherName}</strong>
+                  <strong>{otherName}{unread && <i className="thread-unread-dot" aria-label="未読" />}</strong>
                   <small>{item?.title ?? '商品'}</small>
                   <small className="thread-last">{thread.messages.at(-1)?.text ?? '会話を始めましょう'}</small>
                 </span>
@@ -169,7 +180,6 @@ const MessagesPage = () => {
                     </article>
                   ))}
               </div>
-              {error && <p className="page-error conversation-error" role="alert">{error}</p>}
               <form className="conversation-form" onSubmit={(event) => void send(event)}>
                 <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="メッセージを入力…" aria-label="メッセージ" required />
                 <button className="primary-button" disabled={busy || !draft.trim()}>{busy ? '送信中…' : '送信'}</button>
@@ -177,7 +187,12 @@ const MessagesPage = () => {
               <p className="polling-note">メッセージは約3秒ごとに更新されます。</p>
             </>
           ) : (
-            <div className="conversation-placeholder"><span>▤</span><h2>会話を選択してください</h2><p>出品者に質問すると、ここに会話が表示されます。</p></div>
+            <div className="conversation-placeholder">
+              <span>▤</span>
+              <h2>{threads.length ? '会話を選択してください' : '商品から会話を始めましょう'}</h2>
+              <p>商品を開いただけでは会話は作成されません。商品一覧または商品詳細のメッセージボタンからスレッドを作り、最初のメッセージを送信してください。</p>
+              {!threads.length && <Link className="primary-button" to="/browse#items">商品を探してメッセージする</Link>}
+            </div>
           )}
         </section>
       </section>
