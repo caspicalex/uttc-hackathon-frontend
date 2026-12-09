@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageFrame from '../../../components/PageFrame'
 import { getConversations, getMessages, sendMessage } from '../api/messages'
@@ -12,11 +12,18 @@ import '../messages.css'
 
 const MESSAGE_POLL_INTERVAL_MS = 5 * 60 * 1000
 
+type RoleFilter = 'all' | 'seller' | 'buyer'
+
+const parseRoleFilter = (value: string | null): RoleFilter =>
+  value === 'seller' || value === 'buyer' ? value : 'all'
+
 const MessagesPage = () => {
   const session = getSession()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('conversationId') ?? ''
+  const productFilter = searchParams.get('productId') ?? ''
+  const roleFilter = parseRoleFilter(searchParams.get('role'))
   const [threads, setThreads] = useState<Conversation[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [messages, setMessages] = useState<Message[]>([])
@@ -28,9 +35,17 @@ const MessagesPage = () => {
   const refreshRef = useRef<((includeThreads?: boolean) => Promise<void>) | null>(null)
   const token = session?.token ?? ''
   const userId = session?.user.id ?? ''
-  const selectedThread = threads.find((thread) => thread.id === selectedId)
-  const selectedProductId = selectedThread?.productId
-  const selectedProduct = products.find((item) => item.id === selectedProductId)
+
+  const updateParams = useCallback((next: { conversationId?: string; productId?: string; role?: RoleFilter }, replace = false) => {
+    const params = new URLSearchParams()
+    const nextConversationId = next.conversationId !== undefined ? next.conversationId : selectedId
+    const nextProductId = next.productId !== undefined ? next.productId : productFilter
+    const nextRole = next.role !== undefined ? next.role : roleFilter
+    if (nextConversationId) params.set('conversationId', nextConversationId)
+    if (nextProductId) params.set('productId', nextProductId)
+    if (nextRole !== 'all') params.set('role', nextRole)
+    setSearchParams(params, { replace })
+  }, [productFilter, roleFilter, selectedId, setSearchParams])
 
   useEffect(() => {
     if (!token) {
@@ -43,9 +58,6 @@ const MessagesPage = () => {
         if (!active) return
         setThreads(conversationList)
         setProducts(productList)
-        if (!selectedId && conversationList[0]) {
-          setSearchParams({ conversationId: conversationList[0].id }, { replace: true })
-        }
       })
       .catch((reason: unknown) => {
         if (active) setError(reason instanceof Error ? reason.message : 'メッセージ一覧を読み込めませんでした')
@@ -54,7 +66,45 @@ const MessagesPage = () => {
         if (active) setLoading(false)
       })
     return () => { active = false }
-  }, [navigate, selectedId, setSearchParams, token])
+  }, [navigate, token])
+
+  const orderedThreads = useMemo(() => [...threads].sort((a, b) => {
+    const aTime = a.messages.at(-1)?.createdAt ?? ''
+    const bTime = b.messages.at(-1)?.createdAt ?? ''
+    return bTime.localeCompare(aTime)
+  }), [threads])
+
+  const productScopedThreads = useMemo(
+    () => (productFilter ? orderedThreads.filter((thread) => thread.productId === productFilter) : orderedThreads),
+    [orderedThreads, productFilter],
+  )
+
+  const sellerCount = useMemo(
+    () => productScopedThreads.filter((thread) => thread.sellerId === userId).length,
+    [productScopedThreads, userId],
+  )
+  const buyerCount = useMemo(
+    () => productScopedThreads.filter((thread) => thread.buyerId === userId).length,
+    [productScopedThreads, userId],
+  )
+
+  const filteredThreads = useMemo(() => {
+    if (roleFilter === 'seller') return productScopedThreads.filter((thread) => thread.sellerId === userId)
+    if (roleFilter === 'buyer') return productScopedThreads.filter((thread) => thread.buyerId === userId)
+    return productScopedThreads
+  }, [productScopedThreads, roleFilter, userId])
+
+  const selectedThread = filteredThreads.find((thread) => thread.id === selectedId)
+  const selectedProductId = selectedThread?.productId ?? productFilter
+  const selectedProduct = products.find((item) => item.id === selectedProductId)
+  const filteredProduct = products.find((item) => item.id === productFilter)
+
+  useEffect(() => {
+    if (loading) return
+    if (filteredThreads.length > 0 && !selectedThread) {
+      updateParams({ conversationId: filteredThreads[0].id }, true)
+    }
+  }, [filteredThreads, loading, selectedThread, updateParams])
 
   useEffect(() => {
     if (!selectedProductId || selectedProduct) return
@@ -71,8 +121,10 @@ const MessagesPage = () => {
     return () => { active = false }
   }, [selectedProduct, selectedProductId])
 
+  const activeConversationId = selectedThread?.id ?? ''
+
   useEffect(() => {
-    if (!token || !selectedId) {
+    if (!token || !activeConversationId) {
       refreshRef.current = null
       setMessages([])
       return
@@ -85,12 +137,12 @@ const MessagesPage = () => {
       if (includeThreads) setRefreshing(true)
       try {
         const [latest, conversationList] = includeThreads
-          ? await Promise.all([getMessages(selectedId, token), getConversations(token)])
-          : [await getMessages(selectedId, token), null]
+          ? await Promise.all([getMessages(activeConversationId, token), getConversations(token)])
+          : [await getMessages(activeConversationId, token), null]
         if (active) {
           setMessages(latest)
-          markConversationRead(selectedId, userId, latest.at(-1)?.id)
-          setThreads((current) => (conversationList ?? current).map((thread) => thread.id === selectedId
+          markConversationRead(activeConversationId, userId, latest.at(-1)?.id)
+          setThreads((current) => (conversationList ?? current).map((thread) => thread.id === activeConversationId
             ? { ...thread, messages: latest }
             : thread))
           setError('')
@@ -123,61 +175,125 @@ const MessagesPage = () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('focus', handleFocus)
     }
-  }, [selectedId, token, userId])
-
-  const orderedThreads = useMemo(() => [...threads].sort((a, b) => {
-    const aTime = a.messages.at(-1)?.createdAt ?? ''
-    const bTime = b.messages.at(-1)?.createdAt ?? ''
-    return bTime.localeCompare(aTime)
-  }), [threads])
+  }, [activeConversationId, token, userId])
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!selectedId || !draft.trim()) return
+    if (!activeConversationId || !draft.trim()) return
     setBusy(true)
     setError('')
     try {
-      const sent = await sendMessage(selectedId, draft.trim(), token)
+      const sent = await sendMessage(activeConversationId, draft.trim(), token)
       setMessages((current) => [...current, sent])
-      setThreads((current) => current.map((thread) => thread.id === selectedId
+      setThreads((current) => current.map((thread) => thread.id === activeConversationId
         ? { ...thread, messages: [...thread.messages, sent] }
         : thread))
-      markConversationRead(selectedId, userId, sent.id)
+      markConversationRead(activeConversationId, userId, sent.id)
       setDraft('')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '送信できませんでした')
     } finally {
       setBusy(false)
     }
-
   }
+
+  const isSellerEmptyContext = roleFilter === 'seller' || Boolean(productFilter)
 
   return (
     <PageFrame eyebrow="YOUR CONVERSATIONS" title="メッセージ" description="商品ごとの会話は購入前から取引完了まで同じスレッドで続きます。">
       {error && <p className="page-error messages-page-error" role="alert">{error}</p>}
       <section className="inbox-layout" aria-label="メッセージ一覧と会話">
         <aside className="thread-list" aria-label="会話一覧">
-          <h2>会話一覧 <span>{threads.length}</span></h2>
-          {loading && <p className="thread-empty">読み込み中…</p>}
-          {!loading && orderedThreads.length === 0 && (
-            <div className="thread-empty thread-empty-action">
-              <p>会話は商品ごとに作成されます。商品を開いただけでは始まらないため、商品一覧の「メッセージする」から出品者に連絡してください。</p>
-              <Link className="secondary-button" to="/browse#items">商品を探す</Link>
+          <h2>会話一覧 <span>{filteredThreads.length}</span></h2>
+          <div className="thread-role-tabs" role="tablist" aria-label="会話の絞り込み">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roleFilter === 'all'}
+              className={roleFilter === 'all' ? 'active' : ''}
+              onClick={() => updateParams({ role: 'all', conversationId: '' })}
+            >
+              すべて <span>{productScopedThreads.length}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roleFilter === 'seller'}
+              className={roleFilter === 'seller' ? 'active' : ''}
+              onClick={() => updateParams({ role: 'seller', conversationId: '' })}
+            >
+              出品商品 <span>{sellerCount}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={roleFilter === 'buyer'}
+              className={roleFilter === 'buyer' ? 'active' : ''}
+              onClick={() => updateParams({ role: 'buyer', conversationId: '' })}
+            >
+              購入・相談 <span>{buyerCount}</span>
+            </button>
+          </div>
+          {productFilter && (
+            <div className="thread-product-filter">
+              <span>対象商品: <strong>{filteredProduct?.title ?? '選択中の商品'}</strong></span>
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => updateParams({ productId: '', conversationId: '' })}
+              >
+                すべて表示
+              </button>
             </div>
           )}
-          {orderedThreads.map((thread) => {
+          {loading && <p className="thread-empty">読み込み中…</p>}
+          {!loading && filteredThreads.length === 0 && (
+            <div className="thread-empty thread-empty-action">
+              {isSellerEmptyContext ? (
+                <>
+                  <p>
+                    {productFilter
+                      ? 'この商品への購入希望者からのメッセージはまだありません。問い合わせや購入があるとここに表示されます。'
+                      : '出品商品への購入希望者からのメッセージはまだありません。'}
+                  </p>
+                  {(productFilter || threads.length > 0) && (
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => updateParams({ productId: '', role: 'all', conversationId: '' })}
+                    >
+                      すべての会話を表示
+                    </button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p>会話は商品ごとに作成されます。商品を開いただけでは始まらないため、商品一覧の「メッセージする」から出品者に連絡してください。</p>
+                  <Link className="secondary-button" to="/browse#items">商品を探す</Link>
+                </>
+              )}
+            </div>
+          )}
+          {filteredThreads.map((thread) => {
             const item = products.find((product) => product.id === thread.productId)
-            const otherName = session?.user.id === thread.sellerId ? thread.buyerName : thread.sellerName
+            const isSellerThread = userId === thread.sellerId
+            const otherName = isSellerThread ? thread.buyerName : thread.sellerName
             const unread = isConversationUnread(thread, userId)
             return (
               <button
-                className={`thread-option${thread.id === selectedId ? ' selected' : ''}${unread ? ' unread' : ''}`}
+                className={`thread-option${thread.id === activeConversationId ? ' selected' : ''}${unread ? ' unread' : ''}`}
                 key={thread.id}
-                onClick={() => setSearchParams({ conversationId: thread.id })}
+                onClick={() => updateParams({ conversationId: thread.id })}
               >
                 <span className="thread-avatar">{otherName.slice(0, 1)}</span>
                 <span className="thread-summary">
-                  <strong>{otherName}{unread && <i className="thread-unread-dot" aria-label="未読" />}</strong>
+                  <strong>
+                    {otherName}
+                    <em className={`thread-role-badge ${isSellerThread ? 'seller' : 'buyer'}`}>
+                      {isSellerThread ? '出品' : '購入'}
+                    </em>
+                    {unread && <i className="thread-unread-dot" aria-label="未読" />}
+                  </strong>
                   <small>{item?.title ?? '商品'}</small>
                   <small className="thread-last">{thread.messages.at(-1)?.text ?? '会話を始めましょう'}</small>
                 </span>
@@ -189,7 +305,10 @@ const MessagesPage = () => {
           {selectedThread ? (
             <>
               <header className="conversation-header">
-                <div><strong>{session?.user.id === selectedThread.sellerId ? selectedThread.buyerName : selectedThread.sellerName}</strong><small>この商品についての会話</small></div>
+                <div>
+                  <strong>{userId === selectedThread.sellerId ? selectedThread.buyerName : selectedThread.sellerName}</strong>
+                  <small>{userId === selectedThread.sellerId ? 'あなたの出品商品への問い合わせ' : 'この商品についての会話'}</small>
+                </div>
                 {selectedProduct && <Link to={`/purchase/${selectedProduct.id}`}>商品を見る ↗</Link>}
               </header>
               <div className="conversation-product">
@@ -201,7 +320,7 @@ const MessagesPage = () => {
                 {messages.length === 0
                   ? <p className="conversation-intro">商品について気になることや、発送・受け取りの相談をしてみましょう。</p>
                   : messages.map((message) => (
-                    <article className={`chat-message${message.senderId === session?.user.id ? ' mine' : ''}`} key={message.id}>
+                    <article className={`chat-message${message.senderId === userId ? ' mine' : ''}`} key={message.id}>
                       <span>{message.senderName}</span><p>{message.text}</p>
                       <time>{new Date(message.createdAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
                     </article>
@@ -226,9 +345,32 @@ const MessagesPage = () => {
           ) : (
             <div className="conversation-placeholder">
               <span aria-hidden="true">{bottomNavIcons['メッセージ']}</span>
-              <h2>{threads.length ? '会話を選択してください' : '商品から会話を始めましょう'}</h2>
-              <p>商品を開いただけでは会話は作成されません。商品一覧または商品詳細のメッセージボタンからスレッドを作り、最初のメッセージを送信してください。</p>
-              {!threads.length && <Link className="primary-button" to="/browse#items">商品を探してメッセージする</Link>}
+              {isSellerEmptyContext ? (
+                <>
+                  <h2>{productFilter ? 'この商品へのメッセージはまだありません' : '出品商品へのメッセージはまだありません'}</h2>
+                  <p>購入希望者が商品ページから問い合わせたり、商品を購入すると、ここにスレッドが作成されてやり取りできます。</p>
+                  <div className="conversation-placeholder-actions">
+                    {productFilter && (
+                      <Link className="secondary-button" to={`/products/${productFilter}`}>商品詳細へ戻る</Link>
+                    )}
+                    {(productFilter || threads.length > 0) && (
+                      <button
+                        type="button"
+                        className="primary-button"
+                        onClick={() => updateParams({ productId: '', role: 'all', conversationId: '' })}
+                      >
+                        すべての会話を表示
+                      </button>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2>{filteredThreads.length ? '会話を選択してください' : '商品から会話を始めましょう'}</h2>
+                  <p>商品を開いただけでは会話は作成されません。商品一覧または商品詳細のメッセージボタンからスレッドを作り、最初のメッセージを送信してください。</p>
+                  {!filteredThreads.length && <Link className="primary-button" to="/browse#items">商品を探してメッセージする</Link>}
+                </>
+              )}
             </div>
           )}
         </section>

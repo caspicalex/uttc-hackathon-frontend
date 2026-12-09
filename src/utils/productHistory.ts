@@ -3,7 +3,9 @@ import type { Product } from '../features/products/types'
 export type ProductHistoryEntry = Pick<
   Product,
   'id' | 'title' | 'price' | 'category' | 'condition' | 'imageUrl' | 'createdAt'
->
+> & {
+  sellerId?: string
+}
 
 const historyKey = (userId: string) => `nook-history:${userId}`
 
@@ -29,6 +31,7 @@ export const getProductHistory = (userId: string): ProductHistoryEntry[] => {
 export const recordProductView = (userId: string, product: Product) => {
   const entry: ProductHistoryEntry = {
     id: product.id,
+    sellerId: product.sellerId,
     title: product.title,
     price: product.price,
     category: product.category,

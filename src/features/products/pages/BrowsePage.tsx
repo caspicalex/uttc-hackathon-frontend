@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import BrowseDialog, { type BrowseAuthMode, type BrowseDialogName } from '../components/BrowseDialog'
 import BrowseProductGrid from '../components/BrowseProductGrid'
 import Icon from '../../../components/Icon'
@@ -22,6 +22,7 @@ import { markConversationRead } from '../../../utils/messageReadState'
 const categories = productCategories
 
 const BrowsePage = () => {
+  const navigate = useNavigate()
   const [products, setProducts] = useState<Product[]>(import.meta.env.DEV ? sampleProducts : [])
   const [category, setCategory] = useState('すべて')
   const [query, setQuery] = useState('')
@@ -202,6 +203,10 @@ const BrowsePage = () => {
     if (!token) {
       setAuthMode('login')
       setDialog('login')
+      return
+    }
+    if (user?.id === item.sellerId) {
+      navigate(`/messages?productId=${encodeURIComponent(item.id)}&role=seller`)
       return
     }
     setBusy(true)

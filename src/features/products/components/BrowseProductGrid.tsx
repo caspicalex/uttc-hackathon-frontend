@@ -49,8 +49,8 @@ const BrowseProductGrid = ({
               onClick={() => onToggleFavorite(item.id)}
             ><Icon name="heart" size={19} /></button>
             <div className="product-actions">
-              <button onClick={() => onStartConversation(item)} disabled={busy || !backendReady || user?.id === item.sellerId}>
-                <Icon name="message" size={16} /> メッセージする
+              <button onClick={() => onStartConversation(item)} disabled={busy || !backendReady}>
+                <Icon name="message" size={16} /> {user?.id === item.sellerId ? '問い合わせを見る' : 'メッセージする'}
               </button>
               <button onClick={() => onBuyProduct(item)} disabled={busy || !backendReady || item.status !== 'available' || user?.id === item.sellerId}>
                 {user?.id === item.sellerId

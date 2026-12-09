@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageFrame from '../../../components/PageFrame'
-import { createConversation } from '../../messages/api/messages'
+import { createConversation, getConversations } from '../../messages/api/messages'
+import type { Conversation } from '../../messages/types'
 import { purchaseProduct } from '../../purchase/api/purchase'
 import { getProduct } from '../api/products'
 import type { Product } from '../types'
@@ -14,9 +15,11 @@ const ProductPage = () => {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const session = getSession()
-  const userId = session?.user.id
+  const token = session?.token ?? ''
+  const userId = session?.user.id ?? ''
   const isDemoProduct = sampleProducts.some((item) => item.id === id)
   const [product, setProduct] = useState<Product | null>(null)
+  const [sellerConversations, setSellerConversations] = useState<Conversation[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -40,6 +43,30 @@ const ProductPage = () => {
     })
     return () => { active = false }
   }, [id, userId])
+
+  const isSeller = Boolean(userId && product && userId === product.sellerId)
+
+  useEffect(() => {
+    if (!token || !product || userId !== product.sellerId) {
+      setSellerConversations([])
+      return
+    }
+    let active = true
+    getConversations(token)
+      .then((conversations) => {
+        if (active) {
+          setSellerConversations(
+            conversations.filter(
+              (thread) => thread.productId === product.id && thread.sellerId === userId,
+            ),
+          )
+        }
+      })
+      .catch(() => {
+        if (active) setSellerConversations([])
+      })
+    return () => { active = false }
+  }, [product, token, userId])
 
   const purchase = async () => {
     if (!session) {
@@ -80,6 +107,15 @@ const ProductPage = () => {
     }
   }
 
+  const openSellerMessages = () => {
+    if (!product) return
+    const params = new URLSearchParams({ productId: product.id, role: 'seller' })
+    if (sellerConversations[0]) {
+      params.set('conversationId', sellerConversations[0].id)
+    }
+    navigate(`/messages?${params.toString()}`)
+  }
+
   return (
     <PageFrame eyebrow="ITEM DETAILS" title="商品の詳細" description="商品を開いただけでは会話は始まりません。「出品者にメッセージする」からスレッドを作成し、最初のメッセージを送信できます。">
       {loading ? (
@@ -114,13 +150,28 @@ const ProductPage = () => {
             <p className="detail-description">{product.description}</p>
             <p className="detail-price">¥{product.price.toLocaleString()} <small>送料込み</small></p>
             {isDemoProduct && <p className="profile-empty">デモ商品は表示専用です。APIに接続し、データベースに登録された商品をご利用ください。</p>}
-            {session?.user.id === product.sellerId && <p className="profile-empty">あなたが出品した商品です。</p>}
+            {isSeller && (
+              <p className="profile-empty">
+                あなたが出品した商品です。
+                {sellerConversations.length > 0
+                  ? `購入希望者から ${sellerConversations.length} 件の会話があります。`
+                  : '購入希望者からのメッセージが届くと、下のボタンから確認・返信できます。'}
+              </p>
+            )}
             {error && <p className="page-error" role="alert">{error}</p>}
             <div className="detail-actions">
-              <button className="primary-button" disabled={busy || isDemoProduct || product.status !== 'available' || session?.user.id === product.sellerId} onClick={() => void purchase()}>
-                {session?.user.id === product.sellerId ? 'あなたの出品商品' : product.status === 'sold' ? '売り切れ' : product.status === 'paused' ? '出品停止中' : product.status === 'in_transaction' ? '取引中' : busy ? '処理中…' : '購入する'}
-              </button>
-              <button className="secondary-button" disabled={busy || isDemoProduct || session?.user.id === product.sellerId} onClick={() => void openConversation()}>出品者にメッセージする</button>
+              {isSeller ? (
+                <button className="primary-button" type="button" onClick={openSellerMessages}>
+                  この商品へのメッセージを見る{sellerConversations.length > 0 ? `（${sellerConversations.length}件）` : ''}
+                </button>
+              ) : (
+                <>
+                  <button className="primary-button" disabled={busy || isDemoProduct || product.status !== 'available'} onClick={() => void purchase()}>
+                    {product.status === 'sold' ? '売り切れ' : product.status === 'paused' ? '出品停止中' : product.status === 'in_transaction' ? '取引中' : busy ? '処理中…' : '購入する'}
+                  </button>
+                  <button className="secondary-button" disabled={busy || isDemoProduct} onClick={() => void openConversation()}>出品者にメッセージする</button>
+                </>
+              )}
             </div>
           </div>
         </article>

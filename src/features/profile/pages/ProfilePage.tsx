@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 're
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import PageFrame from '../../../components/PageFrame'
 import { getMyProducts, getMyPurchases, getProducts } from '../../products/api/products'
+import { createConversation } from '../../messages/api/messages'
 import type { Product } from '../../products/types'
 import type { User } from '../../auth/types'
 import { clearSession, getFavorites, getSession } from '../../../utils/session'
@@ -11,7 +12,7 @@ import { getShippingAddress, saveShippingAddress } from '../api/profile'
 import type { ShippingAddress } from '../types'
 import AvatarUploadDialog from '../components/AvatarUploadDialog'
 import ProfileSidebar from '../components/ProfileSidebar'
-import { profileNavIcons } from '../../../components/icons'
+import { bottomNavIcons, profileNavIcons } from '../../../components/icons'
 import '../profile.css'
 
 const emptyAddress: ShippingAddress = {
@@ -57,6 +58,7 @@ const ProfilePage = () => {
   const [addressBusy, setAddressBusy] = useState(false)
   const [addressError, setAddressError] = useState('')
   const [addressSaved, setAddressSaved] = useState(false)
+  const [messageBusyId, setMessageBusyId] = useState('')
   const tab = routeTab === 'purchases' ? 'transactions' : routeTab || 'overview'
   const content = tabContent[tab] ?? tabContent.overview
 
@@ -158,6 +160,36 @@ const ProfilePage = () => {
     setHistory([])
   }
 
+  const isSellerItem = (productId: string, sellerId?: string) =>
+    Boolean(
+      userId && (
+        sellerId === userId
+        || myProducts.some((product) => product.id === productId)
+        || allProducts.find((product) => product.id === productId)?.sellerId === userId
+      ),
+    )
+
+  const openProductMessages = async (productId: string, isSeller: boolean) => {
+    if (!token) {
+      navigate('/login', { state: { from: `/products/${productId}` } })
+      return
+    }
+    if (isSeller) {
+      navigate(`/messages?productId=${encodeURIComponent(productId)}&role=seller`)
+      return
+    }
+    setMessageBusyId(productId)
+    setError('')
+    try {
+      const thread = await createConversation(productId, token)
+      navigate(`/messages?conversationId=${encodeURIComponent(thread.id)}`)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'メッセージを開けませんでした')
+    } finally {
+      setMessageBusyId('')
+    }
+  }
+
   const saveNotifications = (key: 'messages' | 'favorites', enabled: boolean) => {
     const storageKey = `nook-notifications:${userId}`
     const current = readNotificationSettings(storageKey)
@@ -204,17 +236,43 @@ const ProfilePage = () => {
                     </section>
                     <div className="profile-overview-grid">
                       <OverviewPanel title="出品中の商品" to="/profile/listings" linkLabel="一覧を見る">
-                        <ProductList products={myProducts.filter((product) => product.status === 'available').slice(0, 3)} empty="出品した商品はまだありません。" />
+                        <ProductList
+                          products={myProducts.filter((product) => product.status === 'available').slice(0, 3)}
+                          empty="出品した商品はまだありません。"
+                          showMessageAction
+                          isSellerProduct={() => true}
+                          messageBusyId={messageBusyId}
+                          onOpenMessage={(productId, isSeller) => void openProductMessages(productId, isSeller)}
+                        />
                       </OverviewPanel>
                       <OverviewPanel title="最近見た商品" to="/profile/history" linkLabel="履歴を見る">
-                        <HistoryList entries={history.slice(0, 3)} empty="閲覧履歴はまだありません。" />
+                        <HistoryList
+                          entries={history.slice(0, 3)}
+                          empty="閲覧履歴はまだありません。"
+                          showMessageAction
+                          isSellerEntry={(entry) => isSellerItem(entry.id, entry.sellerId)}
+                          messageBusyId={messageBusyId}
+                          onOpenMessage={(productId, isSeller) => void openProductMessages(productId, isSeller)}
+                        />
                       </OverviewPanel>
                     </div>
                     <Link className="profile-message-panel" to="/messages"><strong>メッセージ</strong><span>一覧を見る →</span></Link>
                   </>
                 )}
                 {tab === 'favorites' && <ProductList products={favoriteProducts} empty="お気に入りはまだありません。" emptyLink="/browse" emptyLabel="商品を探す" />}
-                {tab === 'listings' && <ProductList products={myProducts.filter((product) => product.status === 'available')} empty="出品中の商品はありません。" emptyLink="/sell" emptyLabel="商品を出品する" showStatus />}
+                {tab === 'listings' && (
+                  <ProductList
+                    products={myProducts.filter((product) => product.status === 'available')}
+                    empty="出品中の商品はありません。"
+                    emptyLink="/sell"
+                    emptyLabel="商品を出品する"
+                    showStatus
+                    showMessageAction
+                    isSellerProduct={() => true}
+                    messageBusyId={messageBusyId}
+                    onOpenMessage={(productId, isSeller) => void openProductMessages(productId, isSeller)}
+                  />
+                )}
                 {tab === 'transactions' && (
                   <section className="profile-tab-stack">
                     <div className="transaction-tabs" role="group" aria-label="取引商品の絞り込み">
@@ -253,7 +311,14 @@ const ProfilePage = () => {
                       <p>閲覧履歴はこのアカウントのブラウザに保存されます。</p>
                       <button className="text-button" type="button" onClick={clearHistory} disabled={history.length === 0}>履歴を削除</button>
                     </div>
-                    <HistoryList entries={history} empty="閲覧履歴はまだありません。商品詳細を開くと、ここに表示されます。" />
+                    <HistoryList
+                      entries={history}
+                      empty="閲覧履歴はまだありません。商品詳細を開くと、ここに表示されます。"
+                      showMessageAction
+                      isSellerEntry={(entry) => isSellerItem(entry.id, entry.sellerId)}
+                      messageBusyId={messageBusyId}
+                      onOpenMessage={(productId, isSeller) => void openProductMessages(productId, isSeller)}
+                    />
                   </section>
                 )}
                 {tab === 'profile' && (
@@ -342,7 +407,9 @@ const ProfilePage = () => {
   )
 }
 
-type ProductPreview = Pick<Product, 'id' | 'title' | 'price' | 'imageUrl' | 'category' | 'condition' | 'status'>
+type ProductPreview = Pick<Product, 'id' | 'title' | 'price' | 'imageUrl' | 'category' | 'condition' | 'status'> & {
+  sellerId?: string
+}
 
 const ProductList = ({
   products,
@@ -350,22 +417,46 @@ const ProductList = ({
   emptyLink,
   emptyLabel,
   showStatus = false,
+  showMessageAction = false,
+  isSellerProduct,
+  messageBusyId = '',
+  onOpenMessage,
 }: {
   products: ProductPreview[]
   empty: string
   emptyLink?: string
   emptyLabel?: string
   showStatus?: boolean
+  showMessageAction?: boolean
+  isSellerProduct?(product: ProductPreview): boolean
+  messageBusyId?: string
+  onOpenMessage?(productId: string, isSeller: boolean): void
 }) => products.length ? (
   <div className="profile-product-list">
-    {products.map((product) => (
-      <Link className="profile-product" to={`/products/${product.id}`} key={product.id}>
-        <img src={product.imageUrl || '/placeholder.svg'} alt="" />
-        <span><strong>{product.title}</strong><small>{product.category} · {product.condition}</small></span>
-        <b>¥{product.price.toLocaleString()}</b>
-        {showStatus && <small className={`account-product-status status-${product.status}`}>{statusLabel(product.status)}</small>}
-      </Link>
-    ))}
+    {products.map((product) => {
+      const isSeller = isSellerProduct?.(product) ?? false
+      return (
+        <div className="profile-product-row" key={product.id}>
+          <Link className="profile-product" to={`/products/${product.id}`}>
+            <img src={product.imageUrl || '/placeholder.svg'} alt="" />
+            <span><strong>{product.title}</strong><small>{product.category} · {product.condition}</small></span>
+            <b>¥{product.price.toLocaleString()}</b>
+            {showStatus && <small className={`account-product-status status-${product.status}`}>{statusLabel(product.status)}</small>}
+          </Link>
+          {showMessageAction && onOpenMessage && (
+            <button
+              type="button"
+              className="secondary-button profile-product-message"
+              disabled={messageBusyId === product.id}
+              onClick={() => onOpenMessage(product.id, isSeller)}
+            >
+              <span aria-hidden="true">{bottomNavIcons['メッセージ']}</span>
+              {messageBusyId === product.id ? '移動中…' : isSeller ? '問い合わせ' : 'メッセージ'}
+            </button>
+          )}
+        </div>
+      )
+    })}
   </div>
 ) : (
   <div className="profile-empty">
@@ -377,18 +468,42 @@ const ProductList = ({
 const HistoryList = ({
   entries,
   empty,
+  showMessageAction = false,
+  isSellerEntry,
+  messageBusyId = '',
+  onOpenMessage,
 }: {
   entries: ProductHistoryEntry[]
   empty: string
+  showMessageAction?: boolean
+  isSellerEntry?(entry: ProductHistoryEntry): boolean
+  messageBusyId?: string
+  onOpenMessage?(productId: string, isSeller: boolean): void
 }) => entries.length ? (
   <div className="profile-product-list">
-    {entries.map((entry) => (
-      <Link className="profile-product" to={`/products/${entry.id}`} key={entry.id}>
-        <img src={entry.imageUrl || '/placeholder.svg'} alt="" />
-        <span><strong>{entry.title}</strong><small>{entry.category} · {entry.condition}</small></span>
-        <b>¥{entry.price.toLocaleString()}</b>
-      </Link>
-    ))}
+    {entries.map((entry) => {
+      const isSeller = isSellerEntry?.(entry) ?? false
+      return (
+        <div className="profile-product-row" key={entry.id}>
+          <Link className="profile-product" to={`/products/${entry.id}`}>
+            <img src={entry.imageUrl || '/placeholder.svg'} alt="" />
+            <span><strong>{entry.title}</strong><small>{entry.category} · {entry.condition}</small></span>
+            <b>¥{entry.price.toLocaleString()}</b>
+          </Link>
+          {showMessageAction && onOpenMessage && (
+            <button
+              type="button"
+              className="secondary-button profile-product-message"
+              disabled={messageBusyId === entry.id}
+              onClick={() => onOpenMessage(entry.id, isSeller)}
+            >
+              <span aria-hidden="true">{bottomNavIcons['メッセージ']}</span>
+              {messageBusyId === entry.id ? '移動中…' : isSeller ? '問い合わせ' : 'メッセージ'}
+            </button>
+          )}
+        </div>
+      )
+    })}
   </div>
 ) : <p className="profile-empty">{empty}</p>
 
