@@ -2,6 +2,7 @@ import ImagePicker from './ImagePicker'
 import PriceHistogram from './PriceHistogram'
 import type { SellFormState } from '../hooks/useSellForm'
 import { productCategories } from '../../products/data/categories'
+import { uiIcons } from '../../../components/icons'
 
 const conditions = ['新品、未使用', '未使用に近い', '目立った傷や汚れなし', 'やや傷や汚れあり']
 
@@ -55,7 +56,7 @@ const ListingFormStep = ({ form, assistantOpen, onToggleAssistant }: Props) => (
     </div>
     <div className="listing-ai-actions">
       <button className="ai-generate" type="button" title="商品情報と選択した文章設定をもとにGeminiが説明文案を作成します" disabled={form.aiBusy || form.busy} onClick={() => void form.generateProductDescription()}>
-        ✳ {form.aiBusy ? 'Geminiが作成中…' : 'AIで説明文をつくる'}
+        {uiIcons.sparkles} {form.aiBusy ? 'Geminiが作成中…' : 'AIで説明文をつくる'}
       </button>
       <button className="secondary-button listing-chat-toggle" type="button" title="出品内容についてAIに相談します" onClick={onToggleAssistant}>
         {assistantOpen ? 'AI相談を閉じる' : 'AIに相談する'}

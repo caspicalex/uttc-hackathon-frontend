@@ -1,4 +1,4 @@
-import type { CategoryIconKey } from '../../../components/CategoryIcons'
+import type { CategoryIconKey } from '../../../components/icons'
 
 export const productCategories = [
   'ファッション',

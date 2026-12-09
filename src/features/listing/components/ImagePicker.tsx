@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { ChangeEvent, DragEvent } from 'react'
+import { uiIcons } from '../../../components/icons'
 
 const MAX_IMAGES = 5
 const MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -93,6 +94,7 @@ const ImagePicker = ({ files, imageUrls, onFilesChange, onImageUrlsChange }: Pro
             event.currentTarget.value = ''
           }}
         />
+        <span className="image-dropzone-icon" aria-hidden="true">{uiIcons.upload}</span>
         <strong>画像をドラッグ＆ドロップ</strong>
         <span>またはクリックして選択（JPEG・PNG・WebP、1枚5MB・合計15MBまで）</span>
       </label>

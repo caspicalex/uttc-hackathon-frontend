@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageFrame from '../../../components/PageFrame'
 import { getConversations, getMessages, sendMessage } from '../api/messages'
@@ -7,7 +7,10 @@ import { getProduct, getProducts } from '../../products/api/products'
 import type { Product } from '../../products/types'
 import { getSession } from '../../../utils/session'
 import { isConversationUnread, markConversationRead } from '../../../utils/messageReadState'
+import { bottomNavIcons } from '../../../components/icons'
 import '../messages.css'
+
+const MESSAGE_POLL_INTERVAL_MS = 5 * 60 * 1000
 
 const MessagesPage = () => {
   const session = getSession()
@@ -19,8 +22,10 @@ const MessagesPage = () => {
   const [messages, setMessages] = useState<Message[]>([])
   const [draft, setDraft] = useState('')
   const [loading, setLoading] = useState(true)
+  const [refreshing, setRefreshing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const refreshRef = useRef<((includeThreads?: boolean) => Promise<void>) | null>(null)
   const token = session?.token ?? ''
   const userId = session?.user.id ?? ''
   const selectedThread = threads.find((thread) => thread.id === selectedId)
@@ -68,34 +73,55 @@ const MessagesPage = () => {
 
   useEffect(() => {
     if (!token || !selectedId) {
+      refreshRef.current = null
       setMessages([])
       return
     }
     let active = true
     let inFlight = false
-    const refresh = async () => {
+    const refresh = async (includeThreads = false) => {
       if (inFlight) return
       inFlight = true
+      if (includeThreads) setRefreshing(true)
       try {
-        const latest = await getMessages(selectedId, token)
+        const [latest, conversationList] = includeThreads
+          ? await Promise.all([getMessages(selectedId, token), getConversations(token)])
+          : [await getMessages(selectedId, token), null]
         if (active) {
           setMessages(latest)
           markConversationRead(selectedId, userId, latest.at(-1)?.id)
-          setThreads((current) => current.map((thread) => thread.id === selectedId
+          setThreads((current) => (conversationList ?? current).map((thread) => thread.id === selectedId
             ? { ...thread, messages: latest }
             : thread))
+          setError('')
         }
       } catch (reason) {
         if (active) setError(reason instanceof Error ? reason.message : 'メッセージを更新できませんでした')
       } finally {
         inFlight = false
+        if (active && includeThreads) setRefreshing(false)
       }
     }
+    refreshRef.current = refresh
     void refresh()
-    const timer = window.setInterval(() => void refresh(), 3000)
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh()
+    }, MESSAGE_POLL_INTERVAL_MS)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    const handleFocus = () => {
+      void refresh()
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('focus', handleFocus)
     return () => {
       active = false
+      refreshRef.current = null
+      setRefreshing(false)
       window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('focus', handleFocus)
     }
   }, [selectedId, token, userId])
 
@@ -185,11 +211,21 @@ const MessagesPage = () => {
                 <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} placeholder="メッセージを入力…" aria-label="メッセージ" required />
                 <button className="primary-button" disabled={busy || !draft.trim()}>{busy ? '送信中…' : '送信'}</button>
               </form>
-              <p className="polling-note">メッセージは約3秒ごとに更新されます。</p>
+              <div className="conversation-status">
+                <p className="polling-note">メッセージは約5分ごとに自動更新されます。</p>
+                <button
+                  className="text-button conversation-refresh"
+                  type="button"
+                  disabled={refreshing}
+                  onClick={() => void refreshRef.current?.(true)}
+                >
+                  {refreshing ? '更新中…' : '今すぐ更新'}
+                </button>
+              </div>
             </>
           ) : (
             <div className="conversation-placeholder">
-              <span>▤</span>
+              <span aria-hidden="true">{bottomNavIcons['メッセージ']}</span>
               <h2>{threads.length ? '会話を選択してください' : '商品から会話を始めましょう'}</h2>
               <p>商品を開いただけでは会話は作成されません。商品一覧または商品詳細のメッセージボタンからスレッドを作り、最初のメッセージを送信してください。</p>
               {!threads.length && <Link className="primary-button" to="/browse#items">商品を探してメッセージする</Link>}

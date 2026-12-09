@@ -14,7 +14,7 @@ import { getProducts } from '../api/products'
 import type { Product } from '../types'
 import { browseCategoryItems, productCategories } from '../data/categories'
 import { sampleProducts } from '../data/sampleProducts'
-import { categoryIcons } from '../../../components/CategoryIcons'
+import { listingCategoryIcons } from '../../../components/icons'
 import '../products.css'
 import HeaderActions from '../../../components/HeaderActions'
 import { markConversationRead } from '../../../utils/messageReadState'
@@ -310,7 +310,7 @@ const BrowsePage = () => {
                 title={`${value}の商品を見る`}
                 onClick={() => setCategory(value)}
               >
-                <span className={`category-icon ${className}`} aria-hidden="true">{categoryIcons[iconKey]}</span>{value}
+                <span className={`category-icon ${className}`} aria-hidden="true">{listingCategoryIcons[iconKey]}</span>{value}
               </button>
             ))}
           </div>

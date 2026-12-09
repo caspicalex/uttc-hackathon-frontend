@@ -11,6 +11,7 @@ import { getShippingAddress, saveShippingAddress } from '../api/profile'
 import type { ShippingAddress } from '../types'
 import AvatarUploadDialog from '../components/AvatarUploadDialog'
 import ProfileSidebar from '../components/ProfileSidebar'
+import { profileNavIcons } from '../../../components/icons'
 import '../profile.css'
 
 const emptyAddress: ShippingAddress = {
@@ -174,7 +175,7 @@ const ProfilePage = () => {
       ) : (
         <div className="profile-layout">
           <ProfileSidebar />
-          <main className="profile-main" aria-labelledby="profile-tab-title">
+          <section className="profile-main" aria-labelledby="profile-tab-title">
             <header className="profile-main-heading">
               <div><span className="section-kicker">ACCOUNT</span><h2 id="profile-tab-title">{content.title}</h2></div>
               {tab === 'overview' && <Link className="primary-button" to="/sell">＋ 出品する</Link>}
@@ -294,7 +295,7 @@ const ProfilePage = () => {
                 )}
                 {tab === 'payment' && (
                   <section className="page-card payment-placeholder">
-                    <span aria-hidden="true">▤</span>
+                    <span aria-hidden="true">{profileNavIcons['支払い方法']}</span>
                     <h3>決済サービス連携後に設定できます</h3>
                     <p>現在は決済事業者が接続されていないため、支払い方法を登録できません。カード番号などの決済情報をnookに保存することはありません。</p>
                     <button className="secondary-button" type="button" disabled>決済サービス連携は準備中です</button>
@@ -323,7 +324,7 @@ const ProfilePage = () => {
                 )}
               </>
             )}
-          </main>
+          </section>
         </div>
       )}
       {avatarDialogOpen && profileUser && (
