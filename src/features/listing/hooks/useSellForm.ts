@@ -95,6 +95,18 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
         characterLimit,
       }, session.token)
       updateDraft('description', result.description)
+      try {
+        const check = await moderateProduct({
+          title: draft.title,
+          description: result.description,
+          images: imageFiles,
+        }, session.token)
+        if (!check.is_appropriate) {
+          setModeration(check)
+        }
+      } catch {
+        // 出品時の最終AIチェックで再度確認されるため、ここでは説明文の反映を優先する
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '説明文を作成できませんでした')
     } finally {
@@ -165,25 +177,18 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
   }
 
   return {
-    draft,
-    updateDraft,
-    imageFiles,
-    imageUrls,
+    draft, updateDraft,
+    imageFiles, imageUrls,
     setImageUrls,
     onFilesChange,
     previewImages: [...filePreviews, ...imageUrls],
-    step,
-    setStep,
+    step, setStep,
     busy,
     error,
     aiBusy,
-    style,
-    setStyle,
-    characterLimit,
-    setCharacterLimit,
-    histogram,
-    histogramLoading,
-    histogramError,
+    style, setStyle,
+    characterLimit, setCharacterLimit,
+    histogram, histogramLoading, histogramError,
     moderation,
     submit,
     generateProductDescription,

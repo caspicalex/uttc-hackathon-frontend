@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="warnTriGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF6B57" />
+      <stop offset="60%" stop-color="#E53935" />
+      <stop offset="100%" stop-color="#C62828" />
+    </linearGradient>
+    <linearGradient id="warnInnerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5F4" />
+      <stop offset="100%" stop-color="#FFE1DC" />
+    </linearGradient>
+  </defs>
+  <path d="M 100 20 L 184 166 Q 190 176 178 180 L 22 180 Q 10 176 16 166 Z" fill="url(#warnTriGrad)" stroke="#B71C1C" stroke-width="4" stroke-linejoin="round" />
+  <path d="M 100 44 L 166 158 Q 169 164 162 166 L 38 166 Q 31 164 34 158 Z" fill="url(#warnInnerGrad)" />
+  <rect x="92" y="76" width="16" height="50" rx="8" fill="#C62828" />
+  <circle cx="100" cy="144" r="9.5" fill="#C62828" />
+</svg>

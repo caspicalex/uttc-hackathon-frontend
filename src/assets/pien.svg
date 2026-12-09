@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <radialGradient id="faceGrad" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFE66D" />
+      <stop offset="65%" stop-color="#FFCA28" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </radialGradient>
+    <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF6B6B" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#FF6B6B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="eyeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B18" />
+      <stop offset="100%" stop-color="#4A3B32" />
+    </linearGradient>
+    <linearGradient id="tearGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E0F7FA" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#80DEEA" stop-opacity="0.4" />
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="88" fill="url(#faceGrad)" stroke="#E08E0B" stroke-width="3" />
+  <ellipse cx="44" cy="124" rx="22" ry="14" fill="url(#blushGrad)" />
+  <ellipse cx="156" cy="124" rx="22" ry="14" fill="url(#blushGrad)" />
+  <path d="M 38 74 Q 56 68 74 54" fill="none" stroke="#6D3B00" stroke-width="6.5" stroke-linecap="round" />
+  <path d="M 162 74 Q 144 68 126 54" fill="none" stroke="#6D3B00" stroke-width="6.5" stroke-linecap="round" />
+  <g transform="translate(64, 102)">
+    <ellipse cx="0" cy="4" rx="25" ry="24" fill="url(#tearGrad)" />
+    <circle cx="0" cy="0" r="22" fill="url(#eyeGrad)" />
+    <ellipse cx="-7" cy="-8" rx="8.5" ry="7" transform="rotate(-25 -7 -8)" fill="#FFFFFF" />
+    <circle cx="8" cy="8" r="4.5" fill="#FFFFFF" opacity="0.9" />
+    <circle cx="-8" cy="9" r="2.5" fill="#FFFFFF" opacity="0.85" />
+    <path d="M -14 14 Q 0 22 14 14" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+  </g>
+  <g transform="translate(136, 102)">
+    <ellipse cx="0" cy="4" rx="25" ry="24" fill="url(#tearGrad)" />
+    <circle cx="0" cy="0" r="22" fill="url(#eyeGrad)" />
+    <ellipse cx="-7" cy="-8" rx="8.5" ry="7" transform="rotate(-25 -7 -8)" fill="#FFFFFF" />
+    <circle cx="8" cy="8" r="4.5" fill="#FFFFFF" opacity="0.9" />
+    <circle cx="-8" cy="9" r="2.5" fill="#FFFFFF" opacity="0.85" />
+    <path d="M -14 14 Q 0 22 14 14" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+  </g>
+  <path d="M 85 152 Q 100 142 115 152" fill="none" stroke="#6D3B00" stroke-width="6" stroke-linecap="round" />
+</svg>

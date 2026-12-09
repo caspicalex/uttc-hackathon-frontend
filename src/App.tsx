@@ -1,6 +1,7 @@
 import './App.css'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
+import SiteChatbot from './features/chatbot/components/SiteChatbot'
 import AuthPage from './features/auth/pages/AuthPage'
 import BrowsePage from './features/products/pages/BrowsePage'
 import MessagesPage from './features/messages/pages/MessagesPage'
@@ -31,6 +32,7 @@ const AppRoutes = () => {
         <Route path="*" element={<Navigate to="/browse" replace />} />
       </Routes>
       {showNavigation && <BottomNav />}
+      {showNavigation && <SiteChatbot />}
     </>
   )
 }
