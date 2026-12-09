@@ -6,6 +6,7 @@ export type Product = {
   category: string
   condition: string
   imageUrl: string
+  imageUrls?: string[]
   sellerId: string
   sellerName: string
   status: 'available' | 'in_transaction' | 'sold' | 'paused'

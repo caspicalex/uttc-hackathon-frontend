@@ -14,6 +14,7 @@ import { getProducts } from '../api/products'
 import type { Product } from '../types'
 import { browseCategoryItems, productCategories } from '../data/categories'
 import { sampleProducts } from '../data/sampleProducts'
+import { categoryIcons } from '../../../components/CategoryIcons'
 import '../../../App.css'
 import HeaderActions from '../../../components/HeaderActions'
 import { markConversationRead } from '../../../utils/messageReadState'
@@ -302,13 +303,14 @@ const BrowsePage = () => {
             <span className="category-hint">気になるカテゴリを選んでください <Icon name="arrow" size={16} /></span>
           </div>
           <div className="category-list">
-            {browseCategoryItems.map(({ value, icon, className }) => (
+            {browseCategoryItems.map(({ value, iconKey, className }) => (
               <button
                 key={value}
                 className={`category-chip ${category === value ? 'selected' : ''}`}
+                title={`${value}の商品を見る`}
                 onClick={() => setCategory(value)}
               >
-                <span className={`category-icon ${className}`}>{icon}</span>{value}
+                <span className={`category-icon ${className}`} aria-hidden="true">{categoryIcons[iconKey]}</span>{value}
               </button>
             ))}
           </div>

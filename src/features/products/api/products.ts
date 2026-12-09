@@ -1,10 +1,11 @@
 import { apiRequest } from '../../../utils/apiClient'
 import type { Product } from '../types'
 
-export type ApiProduct = Omit<Product, 'condition' | 'imageUrl' | 'sellerName' | 'status'> & {
+export type ApiProduct = Omit<Product, 'condition' | 'imageUrl' | 'imageUrls' | 'sellerName' | 'status'> & {
   quality: string
   soldStatus: Product['status']
   imagePath: string
+  imagePaths?: string[]
   sellerUsername: string
 }
 
@@ -15,7 +16,8 @@ export const mapApiProduct = (product: ApiProduct): Product => ({
   price: product.price,
   category: product.category,
   condition: product.quality,
-  imageUrl: product.imagePath,
+  imageUrl: product.imagePath || product.imagePaths?.[0] || '',
+  imageUrls: product.imagePaths?.length ? product.imagePaths : product.imagePath ? [product.imagePath] : [],
   sellerId: product.sellerId,
   sellerName: product.sellerUsername,
   status: product.soldStatus,

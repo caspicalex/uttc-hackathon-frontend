@@ -19,10 +19,12 @@ const ProductPage = () => {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
 
   useEffect(() => {
     let active = true
     setLoading(true)
+    setActiveImageIndex(0)
     getProduct(id).then((item) => {
       if (active) {
         setProduct(item)
@@ -85,7 +87,25 @@ const ProductPage = () => {
         <div className="page-card"><p className="page-error">{error || '商品が見つかりませんでした。'}</p><Link to="/browse">商品一覧へ戻る</Link></div>
       ) : (
         <article className="detail-card">
-          <img className="detail-image" src={product.imageUrl || '/placeholder.svg'} alt={product.title} />
+          <div className="detail-gallery">
+            <img className="detail-image" src={product.imageUrls?.[activeImageIndex] || product.imageUrl || '/placeholder.svg'} alt={product.title} />
+            {(product.imageUrls?.length ?? 0) > 1 && (
+              <div className="detail-image-thumbnails" aria-label="商品画像">
+                {product.imageUrls?.map((imageUrl, index) => (
+                  <button
+                    type="button"
+                    className={index === activeImageIndex ? 'selected' : ''}
+                    aria-label={`商品画像 ${index + 1} を表示`}
+                    aria-pressed={index === activeImageIndex}
+                    onClick={() => setActiveImageIndex(index)}
+                    key={`${imageUrl}-${index}`}
+                  >
+                    <img src={imageUrl} alt="" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <div className="detail-copy">
             <div className="detail-tags"><span>{product.category}</span><span>{product.condition}</span></div>
             <h2>{product.title}</h2>
