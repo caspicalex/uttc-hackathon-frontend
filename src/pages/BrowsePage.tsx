@@ -96,6 +96,7 @@ function BrowsePage() {
   }).sort((first, second) => sortBy === 'price'
     ? first.price - second.price
     : new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime()), [category, products, query, sortBy])
+  const productLoadFailed = !backendReady && Boolean(backendError) && !import.meta.env.DEV
 
   function openDialog(next: Dialog) {
     setError('')
@@ -355,7 +356,7 @@ function BrowsePage() {
             <button className="view-all" onClick={() => { setCategory('すべて'); setQuery('') }}>すべて見る <Icon name="arrow" size={17} /></button>
           </div>
           <div className="items-toolbar">
-            <p>{query ? `「${query}」の検索結果` : 'ひとつずつ、次の持ち主を待っているもの。'} <span>{visibleProducts.length}件</span></p>
+            <p>{query ? `「${query}」の検索結果` : 'ひとつずつ、次の持ち主を待っているもの。'} <span>{productLoadFailed ? '—' : `${visibleProducts.length}件`}</span></p>
             <label className="sort-control">並び替え <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="new">新着順</option><option value="price">価格の低い順</option></select></label>
           </div>
           {visibleProducts.length > 0 ? (
@@ -388,6 +389,8 @@ function BrowsePage() {
                 </article>
               ))}
             </div>
+          ) : productLoadFailed ? (
+            <div className="empty-state" role="alert"><span>!</span><h3>商品を読み込めませんでした</h3><p>{backendError}</p></div>
           ) : (
             <div className="empty-state"><span>⌕</span><h3>見つかりませんでした</h3><p>キーワードやカテゴリを変えてみてください。</p></div>
           )}
