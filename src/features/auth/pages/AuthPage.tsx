@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { authenticate } from '../api/auth'
 import { saveSession } from '../../../utils/session'
 import PageFrame from '../../../components/PageFrame'
+import '../auth.css'
 
 type Props = {
   mode: 'login' | 'register'
@@ -44,7 +45,7 @@ const AuthPage = ({ mode }: Props) => {
       description="好きなものとの、新しい出会いを。"
     >
       <form className="standalone-form auth-form" onSubmit={(event) => void submit(event)}>
-        {isRegister && <label>お名前<input name="name" autoComplete="name" required placeholder="nook 花子" /></label>}
+        {isRegister && <label>お名前<input name="name" autoComplete="name" required placeholder="hanako" /></label>}
         <label>メールアドレス<input name="email" type="email" autoComplete="email" required placeholder="hello@example.com" /></label>
         <label>パスワード<input name="password" type="password" autoComplete={isRegister ? 'new-password' : 'current-password'} minLength={8} maxLength={72} required placeholder="8〜72文字" /></label>
         {error && <p className="page-error" role="alert">{error}</p>}

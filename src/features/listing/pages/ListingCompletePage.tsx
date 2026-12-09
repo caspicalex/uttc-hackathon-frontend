@@ -1,6 +1,7 @@
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import PageFrame from '../../../components/PageFrame'
 import type { Product } from '../../products/types'
+import '../listing.css'
 
 const ListingCompletePage = () => {
   const { id = '' } = useParams()

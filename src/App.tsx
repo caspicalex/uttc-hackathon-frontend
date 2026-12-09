@@ -1,3 +1,4 @@
+import './App.css'
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
 import AuthPage from './features/auth/pages/AuthPage'

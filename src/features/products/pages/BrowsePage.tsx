@@ -15,7 +15,7 @@ import type { Product } from '../types'
 import { browseCategoryItems, productCategories } from '../data/categories'
 import { sampleProducts } from '../data/sampleProducts'
 import { categoryIcons } from '../../../components/CategoryIcons'
-import '../../../App.css'
+import '../products.css'
 import HeaderActions from '../../../components/HeaderActions'
 import { markConversationRead } from '../../../utils/messageReadState'
 

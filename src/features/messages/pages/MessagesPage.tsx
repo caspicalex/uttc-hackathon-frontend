@@ -7,6 +7,7 @@ import { getProduct, getProducts } from '../../products/api/products'
 import type { Product } from '../../products/types'
 import { getSession } from '../../../utils/session'
 import { isConversationUnread, markConversationRead } from '../../../utils/messageReadState'
+import '../messages.css'
 
 const MessagesPage = () => {
   const session = getSession()

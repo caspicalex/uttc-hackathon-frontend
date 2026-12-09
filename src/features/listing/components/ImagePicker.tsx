@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { ChangeEvent, DragEvent, FormEvent } from 'react'
+import type { ChangeEvent, DragEvent } from 'react'
 
 const MAX_IMAGES = 5
 const MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -53,8 +53,8 @@ const ImagePicker = ({ files, imageUrls, onFilesChange, onImageUrlsChange }: Pro
     addFiles(event.dataTransfer.files)
   }
 
-  const addURL = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const addURL = () => {
+    if (!urlInput.trim()) return
     try {
       const parsed = new URL(urlInput.trim())
       if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
@@ -96,16 +96,22 @@ const ImagePicker = ({ files, imageUrls, onFilesChange, onImageUrlsChange }: Pro
         <strong>画像をドラッグ＆ドロップ</strong>
         <span>またはクリックして選択（JPEG・PNG・WebP、1枚5MB・合計15MBまで）</span>
       </label>
-      <form className="image-url-form" onSubmit={(event) => void addURL(event)}>
+      <div className="image-url-form">
         <input
           type="url"
           value={urlInput}
           onChange={(event) => setUrlInput(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+              addURL()
+            }
+          }}
           placeholder="https://...（画像URLを追加）"
           aria-label="商品画像URL"
         />
-        <button className="secondary-button" type="submit" disabled={!urlInput.trim()}>URLを追加</button>
-      </form>
+        <button className="secondary-button" type="button" onClick={addURL} disabled={!urlInput.trim()}>URLを追加</button>
+      </div>
       <p className="image-picker-note">アップロードした画像はAIの禁止商品チェック対象です。URL画像は商品には表示されますが、画像判定の対象外です。</p>
       {(files.length > 0 || imageUrls.length > 0) && (
         <ul className="image-preview-list">

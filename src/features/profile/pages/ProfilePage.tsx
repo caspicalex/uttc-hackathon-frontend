@@ -11,6 +11,7 @@ import { getShippingAddress, saveShippingAddress } from '../api/profile'
 import type { ShippingAddress } from '../types'
 import AvatarUploadDialog from '../components/AvatarUploadDialog'
 import ProfileSidebar from '../components/ProfileSidebar'
+import '../profile.css'
 
 const emptyAddress: ShippingAddress = {
   recipientName: '',
@@ -49,6 +50,7 @@ const ProfilePage = () => {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [avatarDialogOpen, setAvatarDialogOpen] = useState(false)
+  const [transactionFilter, setTransactionFilter] = useState<'all' | 'in_transaction' | 'sold'>('all')
   const [address, setAddress] = useState<ShippingAddress>(emptyAddress)
   const [addressLoading, setAddressLoading] = useState(false)
   const [addressBusy, setAddressBusy] = useState(false)
@@ -138,6 +140,17 @@ const ProfilePage = () => {
       return true
     })
   }, [myProducts, purchases])
+  const transactionProducts = useMemo(() => {
+    const seen = new Set<string>()
+    return [...activeTransactions, ...purchases].filter((product) => {
+      if (seen.has(product.id)) return false
+      seen.add(product.id)
+      return true
+    })
+  }, [activeTransactions, purchases])
+  const filteredTransactions = transactionFilter === 'all'
+    ? transactionProducts
+    : transactionProducts.filter((product) => product.status === transactionFilter)
 
   const clearHistory = () => {
     localStorage.removeItem(`nook-history:${userId}`)
@@ -203,14 +216,33 @@ const ProfilePage = () => {
                 {tab === 'listings' && <ProductList products={myProducts.filter((product) => product.status === 'available')} empty="出品中の商品はありません。" emptyLink="/sell" emptyLabel="商品を出品する" showStatus />}
                 {tab === 'transactions' && (
                   <section className="profile-tab-stack">
-                    <div className="profile-section">
-                      <h3>取引中</h3>
-                      <ProductList products={activeTransactions} empty="現在、取引中の商品はありません。" showStatus />
+                    <div className="transaction-tabs" role="group" aria-label="取引商品の絞り込み">
+                      <button
+                        type="button"
+                        className={transactionFilter === 'all' ? 'active' : ''}
+                        aria-pressed={transactionFilter === 'all'}
+                        onClick={() => setTransactionFilter('all')}
+                      >
+                        すべて <span>{transactionProducts.length}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={transactionFilter === 'in_transaction' ? 'active' : ''}
+                        aria-pressed={transactionFilter === 'in_transaction'}
+                        onClick={() => setTransactionFilter('in_transaction')}
+                      >
+                        取引中 <span>{activeTransactions.length}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={transactionFilter === 'sold' ? 'active' : ''}
+                        aria-pressed={transactionFilter === 'sold'}
+                        onClick={() => setTransactionFilter('sold')}
+                      >
+                        購入済み <span>{purchases.filter((product) => product.status === 'sold').length}</span>
+                      </button>
                     </div>
-                    <div className="profile-section">
-                      <h3>購入済み</h3>
-                      <ProductList products={purchases} empty="購入履歴はまだありません。" showStatus />
-                    </div>
+                    <ProductList products={filteredTransactions} empty="この状態の商品はありません。" showStatus />
                     <Link className="profile-message-panel" to="/messages"><strong>取引メッセージ</strong><span>一覧を見る →</span></Link>
                   </section>
                 )}

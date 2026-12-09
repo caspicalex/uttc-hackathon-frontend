@@ -1,0 +1,52 @@
+.inbox-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); min-height: 570px; overflow: hidden; }
+.thread-list { padding: 17px 0; border-right: 1px solid #eceee8; }
+.thread-list h2 { margin: 0 16px 12px; color: #506051; font-size: 12px; }
+.thread-list h2 span { margin-left: 5px; color: #9aa198; font-weight: 400; }
+.thread-empty { margin: 20px 16px; color: #8b9488; font-size: 10px; line-height: 1.8; }
+.thread-empty a { color: var(--green); text-decoration: underline; }
+.thread-empty-action { display: grid; gap: 12px; }
+.thread-empty-action p { margin: 0; }
+.thread-empty-action .secondary-button { justify-self: start; padding: 9px 11px; text-decoration: none; }
+.thread-option { width: 100%; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; border: 0; border-left: 3px solid transparent; background: #fff; text-align: left; cursor: pointer; }
+.thread-option:hover, .thread-option.selected { background: #f3f6ef; }
+.thread-option.selected { border-left-color: var(--green); }
+.thread-option.unread .thread-summary strong { color: #344a37; font-weight: 700; }
+.thread-unread-dot { width: 7px; height: 7px; display: inline-block; margin-left: 6px; border-radius: 50%; background: #c64d43; vertical-align: 1px; }
+.thread-avatar { width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: #587456; background: #e8eee3; font-size: 12px; }
+.thread-summary { min-width: 0; display: grid; gap: 3px; }
+.thread-summary strong { color: #465647; font-size: 10px; }
+.thread-summary small { overflow: hidden; color: #818a7f; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.thread-summary .thread-last { max-width: 190px; color: #a0a69e; }
+.conversation-panel { min-width: 0; display: flex; flex-direction: column; padding: 0 19px 13px; }
+.conversation-header { min-height: 62px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #eceee8; }
+.conversation-header strong, .conversation-header small { display: block; }
+.conversation-header strong { color: #485849; font-size: 11px; }
+.conversation-header small { margin-top: 4px; color: #969d94; font-size: 9px; }
+.conversation-header a { color: #557656; font-size: 9px; }
+.conversation-product { min-height: 66px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #eceee8; }
+.conversation-product img { width: 43px; height: 43px; border-radius: 3px; object-fit: cover; }
+.conversation-product div { flex: 1; display: grid; gap: 3px; }
+.conversation-product small { color: #9aa198; font-size: 8px; }
+.conversation-product strong { color: #59665a; font-size: 10px; }
+.conversation-product b { color: #435445; font-size: 10px; }
+.conversation-messages { flex: 1; min-height: 315px; max-height: 440px; overflow: auto; padding: 15px 3px; }
+.conversation-intro { max-width: 290px; margin: 72px auto 0; padding: 14px; border-radius: 10px 10px 10px 2px; color: #788476; background: #f1f3ed; text-align: center; font-size: 10px; line-height: 1.8; }
+.conversation-error { padding: 5px 0; }
+.conversation-form { display: flex; gap: 8px; padding-top: 11px; border-top: 1px solid #eceee8; }
+.conversation-form input { min-width: 0; height: 40px; flex: 1; padding: 0 11px; border: 1px solid #e1e5dc; border-radius: 4px; font-size: 10px; }
+.conversation-form button { min-width: 67px; justify-content: center; border: 0; cursor: pointer; }
+.conversation-form button:disabled { opacity: .55; cursor: not-allowed; }
+.polling-note { margin: 7px 0 0; color: #a0a69d; text-align: right; font-size: 8px; }
+.conversation-placeholder { flex: 1; display: grid; align-content: center; justify-items: center; color: #95a092; text-align: center; }
+.conversation-placeholder > span { font-size: 30px; }
+.conversation-placeholder h2 { margin: 11px 0 4px; color: #59675a; font-size: 14px; }
+.conversation-placeholder p { margin: 0; font-size: 10px; }
+.conversation-placeholder p { max-width: 430px; line-height: 1.8; }
+.conversation-placeholder .primary-button { margin-top: 16px; padding: 11px 13px; font-size: 10px; }
+.messages-page-error { margin: 0 0 12px; }
+@media (max-width: 680px) {
+  .inbox-layout { grid-template-columns: minmax(0, 1fr); }
+  .thread-list { max-height: 180px; overflow-y: auto; border-right: 0; border-bottom: 1px solid #eceee8; }
+  .conversation-panel { min-height: 480px; padding: 0 12px 12px; }
+  .conversation-messages { min-height: 260px; }
+}

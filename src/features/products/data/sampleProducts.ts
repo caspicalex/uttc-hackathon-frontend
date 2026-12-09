@@ -1,3 +1,4 @@
+// seeds.sql で代用
 import type { Product } from '../types'
 
 export const sampleProducts: Product[] = [

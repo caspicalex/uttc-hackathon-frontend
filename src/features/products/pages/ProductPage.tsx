@@ -8,6 +8,7 @@ import type { Product } from '../types'
 import { sampleProducts } from '../data/sampleProducts'
 import { getSession } from '../../../utils/session'
 import { recordProductView } from '../../../utils/productHistory'
+import '../products.css'
 
 const ProductPage = () => {
   const { id = '' } = useParams()

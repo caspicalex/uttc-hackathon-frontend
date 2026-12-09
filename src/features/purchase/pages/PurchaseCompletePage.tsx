@@ -4,6 +4,7 @@ import PageFrame from '../../../components/PageFrame'
 import { createConversation } from '../../messages/api/messages'
 import type { Product } from '../../products/types'
 import { getSession } from '../../../utils/session'
+import '../purchase.css'
 
 const PurchaseCompletePage = () => {
   const { id = '' } = useParams()
