@@ -6,6 +6,9 @@ import MessagesPage from './pages/MessagesPage'
 import ProductPage from './pages/ProductPage'
 import ProfilePage from './pages/ProfilePage'
 import SellPage from './pages/SellPage'
+import AccountItemsPage from './pages/AccountItemsPage'
+import ListingCompletePage from './pages/ListingCompletePage'
+import PurchaseCompletePage from './pages/PurchaseCompletePage'
 
 function AppRoutes() {
   const location = useLocation()
@@ -19,10 +22,14 @@ function AppRoutes() {
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/sell" element={<SellPage />} />
+        <Route path="/sell/complete/:id" element={<ListingCompletePage />} />
         <Route path="/purchase/:id" element={<ProductPage />} />
+        <Route path="/purchase/complete/:id" element={<PurchaseCompletePage />} />
         <Route path="/products/:id" element={<ProductPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/listings" element={<AccountItemsPage kind="listings" />} />
+        <Route path="/profile/purchases" element={<AccountItemsPage kind="purchases" />} />
         <Route path="*" element={<Navigate to="/browse" replace />} />
       </Routes>
       {showNavigation && <BottomNav />}

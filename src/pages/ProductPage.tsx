@@ -14,7 +14,6 @@ export default function ProductPage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [purchased, setPurchased] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -40,8 +39,10 @@ export default function ProductPage() {
     setError('')
     try {
       const updated = await api.purchase(id, session.token)
-      setProduct(updated)
-      setPurchased(true)
+      navigate(`/purchase/complete/${updated.id}`, {
+        replace: true,
+        state: { product: updated },
+      })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '購入できませんでした')
     } finally {
@@ -84,19 +85,12 @@ export default function ProductPage() {
             <p className="detail-price">¥{product.price.toLocaleString()} <small>送料込み</small></p>
             {session?.user.id === product.sellerId && <p className="profile-empty">あなたが出品した商品です。</p>}
             {error && <p className="page-error" role="alert">{error}</p>}
-            {purchased ? (
-              <div className="purchase-complete">
-                <strong>購入が完了しました。</strong>
-                <button className="primary-button" onClick={() => void openConversation()}>取引メッセージを開く</button>
-              </div>
-            ) : (
-              <div className="detail-actions">
-                <button className="primary-button" disabled={busy || product.status !== 'available' || session?.user.id === product.sellerId} onClick={() => void purchase()}>
-                  {session?.user.id === product.sellerId ? 'あなたの出品商品' : product.status === 'sold' ? '売り切れ' : product.status === 'paused' ? '出品停止中' : product.status === 'in_transaction' ? '取引中' : busy ? '処理中…' : '購入する'}
-                </button>
-                <button className="secondary-button" disabled={busy || session?.user.id === product.sellerId} onClick={() => void openConversation()}>出品者に質問する</button>
-              </div>
-            )}
+            <div className="detail-actions">
+              <button className="primary-button" disabled={busy || product.status !== 'available' || session?.user.id === product.sellerId} onClick={() => void purchase()}>
+                {session?.user.id === product.sellerId ? 'あなたの出品商品' : product.status === 'sold' ? '売り切れ' : product.status === 'paused' ? '出品停止中' : product.status === 'in_transaction' ? '取引中' : busy ? '処理中…' : '購入する'}
+              </button>
+              <button className="secondary-button" disabled={busy || session?.user.id === product.sellerId} onClick={() => void openConversation()}>出品者に質問する</button>
+            </div>
           </div>
         </article>
       )}

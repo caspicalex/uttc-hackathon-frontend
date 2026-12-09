@@ -20,6 +20,7 @@ export default function PageFrame({ eyebrow, title, description, children }: Pro
           <Link to="/browse">商品を探す</Link>
           <Link to="/messages">メッセージ</Link>
           <Link to="/profile">マイページ</Link>
+          <Link className="inner-header-sell" to="/sell">＋ 出品する</Link>
         </nav>
       </header>
       <main className="inner-content">

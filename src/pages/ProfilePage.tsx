@@ -64,11 +64,11 @@ export default function ProfilePage() {
             <div><strong>{threads.length}</strong><span>メッセージ</span></div>
           </section>
           <section className="profile-section">
-            <div className="profile-section-heading"><h2>出品した商品</h2><Link to="/sell">＋ 出品する</Link></div>
+            <div className="profile-section-heading"><h2>出品した商品</h2><div className="profile-section-links"><Link to="/profile/listings">一覧を見る →</Link><Link to="/sell">＋ 出品する</Link></div></div>
             {myProducts.length ? <ProductStrip products={myProducts} /> : <p className="profile-empty">出品した商品はまだありません。</p>}
           </section>
           <section className="profile-section">
-            <div className="profile-section-heading"><h2>購入した商品</h2></div>
+            <div className="profile-section-heading"><h2>購入した商品</h2><Link to="/profile/purchases">購入履歴を見る →</Link></div>
             {purchases.length ? <ProductStrip products={purchases} /> : <p className="profile-empty">購入履歴はまだありません。</p>}
           </section>
           <section className="profile-section">

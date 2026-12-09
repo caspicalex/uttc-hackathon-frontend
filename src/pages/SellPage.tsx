@@ -14,6 +14,9 @@ export default function SellPage() {
   const [category, setCategory] = useState('')
   const [condition, setCondition] = useState(conditions[2])
   const [description, setDescription] = useState('')
+  const [price, setPrice] = useState('')
+  const [imageUrl, setImageUrl] = useState('')
+  const [step, setStep] = useState(1)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [aiBusy, setAiBusy] = useState(false)
@@ -41,11 +44,14 @@ export default function SellPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (step === 1) {
+      setStep(2)
+      return
+    }
     if (!session) {
       navigate('/login', { state: { from: '/sell' } })
       return
     }
-    const form = new FormData(event.currentTarget)
     setBusy(true)
     setError('')
     try {
@@ -54,10 +60,13 @@ export default function SellPage() {
         description,
         category,
         condition,
-        price: Number(form.get('price')),
-        imageUrl: String(form.get('imageUrl') ?? ''),
+        price: Number(price),
+        imageUrl,
       }, session.token)
-      navigate(`/purchase/${item.id}`)
+      navigate(`/sell/complete/${item.id}`, {
+        replace: true,
+        state: { product: item },
+      })
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '出品できませんでした')
     } finally {
@@ -75,19 +84,43 @@ export default function SellPage() {
         </div>
       ) : (
         <form className="standalone-form sell-form" onSubmit={(event) => void submit(event)}>
-          <label>商品名<input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={100} placeholder="例：お気に入りのマグカップ" /></label>
-          <div className="standalone-columns">
-            <label>カテゴリ<select value={category} onChange={(event) => setCategory(event.target.value)} required><option value="" disabled>選択してください</option>{categories.map((value) => <option key={value}>{value}</option>)}</select></label>
-            <label>商品の状態<select value={condition} onChange={(event) => setCondition(event.target.value)}>{conditions.map((value) => <option key={value}>{value}</option>)}</select></label>
-          </div>
-          <label>価格（円）<input name="price" type="number" min="1" max="10000000" required placeholder="3000" /></label>
-          <label>写真URL <input name="imageUrl" type="url" placeholder="https://..." /></label>
-          <label>商品説明<textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={5} maxLength={2000} required placeholder="商品の魅力や状態を教えてください" /></label>
-          <button className="ai-generate" type="button" disabled={aiBusy} onClick={() => void generateDescription()}>
-            ✳ {aiBusy ? 'Geminiが作成中…' : 'AIで説明文をつくる'}
-          </button>
+          <ol className="listing-steps" aria-label="出品の進行状況">
+            <li className={step === 1 ? 'current' : 'done'}><span>1</span>商品情報</li>
+            <li className={step === 2 ? 'current' : ''}><span>2</span>内容確認</li>
+          </ol>
+          {step === 1 ? (
+            <>
+              <label>商品名<input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={100} placeholder="例：お気に入りのマグカップ" /></label>
+              <div className="standalone-columns">
+                <label>カテゴリ<select value={category} onChange={(event) => setCategory(event.target.value)} required><option value="" disabled>選択してください</option>{categories.map((value) => <option key={value}>{value}</option>)}</select></label>
+                <label>商品の状態<select value={condition} onChange={(event) => setCondition(event.target.value)}>{conditions.map((value) => <option key={value}>{value}</option>)}</select></label>
+              </div>
+              <label>価格（円）<input type="number" min="1" max="10000000" value={price} onChange={(event) => setPrice(event.target.value)} required placeholder="3000" /></label>
+              <label>写真URL <input type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://..." /></label>
+              <label>商品説明<textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={5} maxLength={2000} required placeholder="商品の魅力や状態を教えてください" /></label>
+              <button className="ai-generate" type="button" disabled={aiBusy} onClick={() => void generateDescription()}>
+                ✳ {aiBusy ? 'Geminiが作成中…' : 'AIで説明文をつくる'}
+              </button>
+            </>
+          ) : (
+            <section className="listing-review" aria-label="出品内容の確認">
+              <div className="listing-review-image">
+                {imageUrl ? <img src={imageUrl} alt="" /> : <span aria-hidden="true">画像なし</span>}
+              </div>
+              <div className="listing-review-copy">
+                <span className="section-kicker">LISTING PREVIEW</span>
+                <h2>{title}</h2>
+                <p>{category} · {condition}</p>
+                <strong>¥{Number(price).toLocaleString()}</strong>
+                <p className="listing-review-description">{description}</p>
+              </div>
+              <button className="secondary-button listing-edit-button" type="button" onClick={() => setStep(1)}>内容を編集する</button>
+            </section>
+          )}
           {error && <p className="page-error" role="alert">{error}</p>}
-          <button className="primary-button form-primary" disabled={busy}>{busy ? '出品中…' : '出品する'}</button>
+          <button className="primary-button form-primary" disabled={busy || aiBusy}>
+            {busy ? '出品中…' : step === 1 ? '内容を確認する →' : 'この内容で出品する'}
+          </button>
         </form>
       )}
     </PageFrame>
