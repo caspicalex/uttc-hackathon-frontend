@@ -2,7 +2,7 @@ import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import PageFrame from '../components/PageFrame'
 import type { Product } from '../lib/api'
 
-export default function ListingCompletePage() {
+const ListingCompletePage = () => {
   const { id = '' } = useParams()
   const location = useLocation()
   const state = location.state as { product?: Product } | null
@@ -34,3 +34,5 @@ export default function ListingCompletePage() {
     </PageFrame>
   )
 }
+
+export default ListingCompletePage

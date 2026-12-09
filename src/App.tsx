@@ -10,7 +10,7 @@ import AccountItemsPage from './pages/AccountItemsPage'
 import ListingCompletePage from './pages/ListingCompletePage'
 import PurchaseCompletePage from './pages/PurchaseCompletePage'
 
-function AppRoutes() {
+const AppRoutes = () => {
   const location = useLocation()
   const showNavigation = location.pathname !== '/login' && location.pathname !== '/register'
 
@@ -37,10 +37,12 @@ function AppRoutes() {
   )
 }
 
-export default function App() {
+const App = () => {
   return (
     <BrowserRouter>
       <AppRoutes />
     </BrowserRouter>
   )
 }
+
+export default App

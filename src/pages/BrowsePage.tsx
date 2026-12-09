@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { FormEvent, MouseEvent, ReactNode } from 'react'
+import type { FormEvent, MouseEvent } from 'react'
 import { Link } from 'react-router-dom'
+import BrowseDialog, { type BrowseAuthMode, type BrowseDialogName } from './browse/BrowseDialog'
+import BrowseProductGrid from './browse/BrowseProductGrid'
+import Icon from '../components/Icon'
 import { api } from '../lib/api'
 import type { Conversation, Message, Product, User } from '../lib/api'
 import { sampleProducts } from '../lib/sampleProducts'
@@ -8,38 +11,7 @@ import '../App.css'
 
 const categories = ['すべて', 'ファッション', 'インテリア', '家電・カメラ', 'キッチン']
 
-type Dialog = 'login' | 'sell' | 'chat' | null
-type AuthMode = 'login' | 'register'
-
-function Icon({ name, size = 20 }: { name: string; size?: number }) {
-  const paths: Record<string, ReactNode> = {
-    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
-    heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />,
-    bag: <><path d="M5 8h14l1 13H4L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
-    sparkle: <><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z" /><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z" /></>,
-    message: <><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" /></>,
-    close: <><path d="m18 6-12 12M6 6l12 12" /></>,
-    arrow: <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>,
-    leaf: <><path d="M20 4c-9 0-15 4-15 11a5 5 0 0 0 5 5c7 0 11-6 10-16Z" /><path d="M5 19c3-4 6-6 11-9" /></>,
-  }
-  return (
-    <svg
-      aria-hidden="true"
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {paths[name]}
-    </svg>
-  )
-}
-
-function BrowsePage() {
+const BrowsePage = () => {
   const [products, setProducts] = useState<Product[]>(import.meta.env.DEV ? sampleProducts : [])
   const [category, setCategory] = useState('すべて')
   const [query, setQuery] = useState('')
@@ -52,8 +24,8 @@ function BrowsePage() {
     }
   })
   const [sortBy, setSortBy] = useState('new')
-  const [dialog, setDialog] = useState<Dialog>(null)
-  const [authMode, setAuthMode] = useState<AuthMode>('register')
+  const [dialog, setDialog] = useState<BrowseDialogName | null>(null)
+  const [authMode, setAuthMode] = useState<BrowseAuthMode>('register')
   const [user, setUser] = useState<User | null>(() => {
     const saved = sessionStorage.getItem('nook-user')
     return saved ? JSON.parse(saved) as User : null
@@ -98,12 +70,12 @@ function BrowsePage() {
     : new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime()), [category, products, query, sortBy])
   const productLoadFailed = !backendReady && Boolean(backendError) && !import.meta.env.DEV
 
-  function openDialog(next: Dialog) {
+  const openDialog = (next: BrowseDialogName) => {
     setError('')
     setDialog(next)
   }
 
-  function toggleFavorite(id: string) {
+  const toggleFavorite = (id: string) => {
     setFavorites((current) => {
       const updated = current.includes(id)
         ? current.filter((value) => value !== id)
@@ -113,7 +85,7 @@ function BrowsePage() {
     })
   }
 
-  async function submitAuth(event: FormEvent<HTMLFormElement>) {
+  const submitAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setBusy(true)
     setError('')
@@ -137,7 +109,7 @@ function BrowsePage() {
     }
   }
 
-  async function submitListing(event: FormEvent<HTMLFormElement>) {
+  const submitListing = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!token) {
       setDialog('login')
@@ -166,7 +138,7 @@ function BrowsePage() {
     }
   }
 
-  async function generateDescription(event: MouseEvent<HTMLButtonElement>) {
+  const generateDescription = async (event: MouseEvent<HTMLButtonElement>) => {
     if (!token) {
       setDialog('login')
       setAuthMode('register')
@@ -198,7 +170,7 @@ function BrowsePage() {
     }
   }
 
-  async function buyProduct(item: Product) {
+  const buyProduct = async (item: Product) => {
     if (!token) {
       setAuthMode('login')
       setDialog('login')
@@ -216,7 +188,7 @@ function BrowsePage() {
     }
   }
 
-  async function startConversation(item: Product) {
+  const startConversation = async (item: Product) => {
     if (!token) {
       setAuthMode('login')
       setDialog('login')
@@ -236,7 +208,7 @@ function BrowsePage() {
     }
   }
 
-  async function sendMessage(event: FormEvent<HTMLFormElement>) {
+  const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!conversation || !token) return
     const formElement = event.currentTarget
@@ -359,41 +331,17 @@ function BrowsePage() {
             <p>{query ? `「${query}」の検索結果` : 'ひとつずつ、次の持ち主を待っているもの。'} <span>{productLoadFailed ? '—' : `${visibleProducts.length}件`}</span></p>
             <label className="sort-control">並び替え <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="new">新着順</option><option value="price">価格の低い順</option></select></label>
           </div>
-          {visibleProducts.length > 0 ? (
-            <div className="product-grid">
-              {visibleProducts.map((item, index) => (
-                <article className="product-card" key={item.id}>
-                  <div className="product-image-wrap">
-                    <img className="product-image" src={item.imageUrl || '/placeholder.svg'} alt={item.title} loading={index > 3 ? 'lazy' : 'eager'} />
-                    {item.status !== 'available' && <span className="sold-label">{item.status === 'sold' ? 'SOLD OUT' : item.status === 'paused' ? 'PAUSED' : 'IN TRANSACTION'}</span>}
-                    <span className="condition-tag">{item.condition === '未使用に近い' ? 'GOOD AS NEW' : 'PRE-LOVED'}</span>
-                    <button
-                      className={`heart-button ${favorites.includes(item.id) ? 'is-favorite' : ''}`}
-                      aria-label={favorites.includes(item.id) ? 'お気に入りを解除' : 'お気に入りに追加'}
-                      onClick={() => toggleFavorite(item.id)}
-                    ><Icon name="heart" size={19} /></button>
-                    <div className="product-actions">
-                      <button onClick={() => void startConversation(item)} disabled={busy || !backendReady || user?.id === item.sellerId}><Icon name="message" size={16} /> 質問する</button>
-                      <button onClick={() => void buyProduct(item)} disabled={busy || !backendReady || item.status !== 'available' || user?.id === item.sellerId}>
-                        {user?.id === item.sellerId
-                          ? item.status === 'available' ? '出品中' : item.status === 'sold' ? '売り切れ' : item.status === 'paused' ? '出品停止' : '取引中'
-                          : item.status === 'sold' ? 'SOLD' : item.status === 'paused' ? '出品停止' : item.status === 'in_transaction' ? '取引中' : '購入する'}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="product-info">
-                    <div className="product-meta"><span>{item.category}</span><span className="seller"><i>{item.sellerName.slice(0, 1)}</i>{item.sellerName}</span></div>
-                    <h3><Link to={`/purchase/${item.id}`}>{item.title}</Link></h3>
-                    <div className="product-price">¥{item.price.toLocaleString()}<small>（送料込み）</small></div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : productLoadFailed ? (
-            <div className="empty-state" role="alert"><span>!</span><h3>商品を読み込めませんでした</h3><p>{backendError}</p></div>
-          ) : (
-            <div className="empty-state"><span>⌕</span><h3>見つかりませんでした</h3><p>キーワードやカテゴリを変えてみてください。</p></div>
-          )}
+          <BrowseProductGrid
+            products={visibleProducts}
+            favorites={favorites}
+            busy={busy}
+            backendReady={backendReady}
+            user={user}
+            loadError={productLoadFailed ? backendError : undefined}
+            onToggleFavorite={toggleFavorite}
+            onStartConversation={startConversation}
+            onBuyProduct={buyProduct}
+          />
         </section>
 
         <section className="ai-banner">
@@ -417,75 +365,23 @@ function BrowsePage() {
       </footer>
 
       {dialog && (
-        <div className="modal-backdrop" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setDialog(null)
-        }}>
-          <section className={`modal ${dialog === 'chat' ? 'chat-modal' : ''}`} role="dialog" aria-modal="true">
-            <button className="modal-close" aria-label="閉じる" onClick={() => setDialog(null)}><Icon name="close" /></button>
-            {dialog === 'login' && (
-              <>
-                <div className="modal-icon"><Icon name="leaf" size={24} /></div>
-                <span className="section-kicker">{authMode === 'register' ? 'JOIN THE COMMUNITY' : 'WELCOME BACK'}</span>
-                <h2>{authMode === 'register' ? 'nookへようこそ' : 'おかえりなさい'}</h2>
-                <p className="modal-description">好きなものとの、新しい出会いを。</p>
-                <form className="form-stack" onSubmit={(event) => void submitAuth(event)}>
-                  {authMode === 'register' && <label>お名前<input name="name" autoComplete="name" required placeholder="nook 花子" /></label>}
-                  <label>メールアドレス<input name="email" type="email" autoComplete="email" required placeholder="hello@example.com" /></label>
-                  <label>パスワード<input name="password" type="password" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} minLength={8} maxLength={72} required placeholder="8〜72文字" /></label>
-                  {error && <p className="form-error" role="alert">{error}</p>}
-                  <button className="form-submit" disabled={busy}>{busy ? '処理中…' : authMode === 'register' ? 'アカウントを作成' : 'ログイン'}</button>
-                </form>
-                <p className="form-switch">
-                  {authMode === 'register' ? 'すでにアカウントをお持ちですか？' : 'はじめての方ですか？'}
-                  <button onClick={() => { setAuthMode(authMode === 'register' ? 'login' : 'register'); setError('') }}>
-                    {authMode === 'register' ? 'ログイン' : '新規登録'}
-                  </button>
-                </p>
-              </>
-            )}
-            {dialog === 'sell' && (
-              <>
-                <div className="modal-icon"><Icon name="bag" size={24} /></div>
-                <span className="section-kicker">PASS IT ON</span><h2>新しい持ち主を見つけよう</h2>
-                <p className="modal-description">商品のことを教えてください。AIが説明文づくりもお手伝いします。</p>
-                <form className="form-stack" onSubmit={(event) => void submitListing(event)}>
-                  <label>商品名<input name="title" required placeholder="例：お気に入りのマグカップ" /></label>
-                  <div className="form-columns">
-                    <label>カテゴリ<select name="category" required defaultValue=""><option value="" disabled>選択してください</option>{categories.slice(1).map((value) => <option key={value}>{value}</option>)}</select></label>
-                    <label>商品の状態<select name="condition" defaultValue="目立った傷や汚れなし"><option>新品、未使用</option><option>未使用に近い</option><option>目立った傷や汚れなし</option><option>やや傷や汚れあり</option></select></label>
-                  </div>
-                  <label>価格（円）<input name="price" type="number" min="1" required placeholder="3000" /></label>
-                  <label>写真URL <input name="imageUrl" type="url" placeholder="https://..." /></label>
-                  <label>商品説明<textarea name="description" rows={3} required placeholder="商品の魅力や状態を教えてください" /></label>
-                  <button className="ai-generate" type="button" onClick={(event) => void generateDescription(event)} disabled={busy}><Icon name="sparkle" size={17} /> AIで説明文をつくる</button>
-                  {error && <p className="form-error" role="alert">{error}</p>}
-                  <button className="form-submit" disabled={busy}>{busy ? '処理中…' : '出品する'}</button>
-                </form>
-                {!token && <p className="form-note">出品にはアカウント登録・ログインが必要です。</p>}
-              </>
-            )}
-            {dialog === 'chat' && activeProduct && conversation && (
-              <>
-                <div className="chat-product">
-                  <img src={activeProduct.imageUrl} alt="" />
-                  <div><span>商品について質問</span><strong>{activeProduct.title}</strong><b>¥{activeProduct.price.toLocaleString()}</b></div>
-                </div>
-                <div className="message-list" aria-live="polite">
-                  {conversation.messages.length === 0
-                    ? <p className="chat-empty">こんにちは！商品の状態や発送について、気軽に聞いてみましょう。</p>
-                    : conversation.messages.map((message) => (
-                      <p className={`message-bubble ${message.senderId === user?.id ? 'mine' : ''}`} key={message.id}>{message.text}</p>
-                    ))}
-                </div>
-                <form className="message-form" onSubmit={(event) => void sendMessage(event)}>
-                  <input name="message" maxLength={2000} required placeholder="メッセージを入力…" />
-                  <button aria-label="送信" disabled={busy}><Icon name="arrow" size={19} /></button>
-                </form>
-                {error && <p className="form-error" role="alert">{error}</p>}
-              </>
-            )}
-          </section>
-        </div>
+        <BrowseDialog
+          dialog={dialog}
+          authMode={authMode}
+          categories={categories}
+          busy={busy}
+          error={error}
+          token={token}
+          user={user}
+          activeProduct={activeProduct}
+          conversation={conversation}
+          onClose={() => setDialog(null)}
+          onChangeAuthMode={(mode) => { setAuthMode(mode); setError('') }}
+          onAuthSubmit={submitAuth}
+          onListingSubmit={submitListing}
+          onGenerateDescription={generateDescription}
+          onSendMessage={sendMessage}
+        />
       )}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>

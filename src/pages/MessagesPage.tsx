@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import type { Conversation, Message, Product } from '../lib/api'
 import { getSession } from '../lib/session'
 
-export default function MessagesPage() {
+const MessagesPage = () => {
   const session = getSession()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -99,7 +99,7 @@ export default function MessagesPage() {
     return bTime.localeCompare(aTime)
   }), [threads])
 
-  async function send(event: FormEvent<HTMLFormElement>) {
+  const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!selectedId || !draft.trim()) return
     setBusy(true)
@@ -116,6 +116,7 @@ export default function MessagesPage() {
     } finally {
       setBusy(false)
     }
+
   }
 
   return (
@@ -183,3 +184,5 @@ export default function MessagesPage() {
     </PageFrame>
   )
 }
+
+export default MessagesPage

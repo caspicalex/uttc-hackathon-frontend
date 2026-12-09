@@ -6,7 +6,7 @@ import type { Product } from '../lib/api'
 import { getSession } from '../lib/session'
 import { sampleProducts } from '../lib/sampleProducts'
 
-export default function ProductPage() {
+const ProductPage = () => {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const session = getSession()
@@ -31,7 +31,7 @@ export default function ProductPage() {
     return () => { active = false }
   }, [id])
 
-  async function purchase() {
+  const purchase = async () => {
     if (!session) {
       navigate('/login', { state: { from: `/purchase/${id}` } })
       return
@@ -51,12 +51,13 @@ export default function ProductPage() {
     }
   }
 
-  async function openConversation() {
+  const openConversation = async () => {
     if (!product) return
     if (!session) {
       navigate('/login', { state: { from: `/purchase/${id}` } })
       return
     }
+
     setBusy(true)
     setError('')
     try {
@@ -99,3 +100,5 @@ export default function ProductPage() {
     </PageFrame>
   )
 }
+
+export default ProductPage

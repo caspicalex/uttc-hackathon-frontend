@@ -8,7 +8,7 @@ type Props = {
   children: ReactNode
 }
 
-export default function PageFrame({ eyebrow, title, description, children }: Props) {
+const PageFrame = ({ eyebrow, title, description, children }: Props) => {
   return (
     <div className="inner-page">
       <header className="inner-header">
@@ -34,3 +34,5 @@ export default function PageFrame({ eyebrow, title, description, children }: Pro
     </div>
   )
 }
+
+export default PageFrame

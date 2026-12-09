@@ -7,7 +7,7 @@ import { getSession } from '../lib/session'
 const categories = ['ファッション', 'インテリア', '家電・カメラ', 'キッチン']
 const conditions = ['新品、未使用', '未使用に近い', '目立った傷や汚れなし', 'やや傷や汚れあり']
 
-export default function SellPage() {
+const SellPage = () => {
   const navigate = useNavigate()
   const session = getSession()
   const [title, setTitle] = useState('')
@@ -21,7 +21,7 @@ export default function SellPage() {
   const [error, setError] = useState('')
   const [aiBusy, setAiBusy] = useState(false)
 
-  async function generateDescription() {
+  const generateDescription = async () => {
     if (!title.trim() || !category) {
       setError('先に商品名とカテゴリを入力してください')
       return
@@ -42,12 +42,13 @@ export default function SellPage() {
     }
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (step === 1) {
       setStep(2)
       return
     }
+
     if (!session) {
       navigate('/login', { state: { from: '/sell' } })
       return
@@ -126,3 +127,5 @@ export default function SellPage() {
     </PageFrame>
   )
 }
+
+export default SellPage

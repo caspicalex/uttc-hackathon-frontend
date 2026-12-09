@@ -9,7 +9,7 @@ type Props = {
   kind: 'listings' | 'purchases'
 }
 
-export default function AccountItemsPage({ kind }: Props) {
+const AccountItemsPage = ({ kind }: Props) => {
   const navigate = useNavigate()
   const session = getSession()
   const token = session?.token ?? ''
@@ -83,3 +83,5 @@ export default function AccountItemsPage({ kind }: Props) {
     </PageFrame>
   )
 }
+
+export default AccountItemsPage

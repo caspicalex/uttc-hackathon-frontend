@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import type { Product } from '../lib/api'
 import { getSession } from '../lib/session'
 
-export default function PurchaseCompletePage() {
+const PurchaseCompletePage = () => {
   const { id = '' } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
@@ -20,11 +20,12 @@ export default function PurchaseCompletePage() {
   }
   const purchasedProduct = product
 
-  async function openConversation() {
+  const openConversation = async () => {
     if (!session) {
       navigate('/login', { state: { from: `/purchase/complete/${id}` } })
       return
     }
+
     setBusy(true)
     setError('')
     try {
@@ -59,3 +60,5 @@ export default function PurchaseCompletePage() {
     </PageFrame>
   )
 }
+
+export default PurchaseCompletePage

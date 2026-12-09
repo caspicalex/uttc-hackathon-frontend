@@ -7,7 +7,7 @@ const links = [
   { to: '/profile', label: 'マイページ', icon: '◯' },
 ]
 
-export default function BottomNav() {
+const BottomNav = () => {
   return (
     <nav className="bottom-nav" aria-label="ページメニュー">
       {links.map(({ to, label, icon }) => (
@@ -23,3 +23,5 @@ export default function BottomNav() {
     </nav>
   )
 }
+
+export default BottomNav

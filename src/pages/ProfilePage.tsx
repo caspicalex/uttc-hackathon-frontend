@@ -5,7 +5,7 @@ import { api } from '../lib/api'
 import type { Conversation, Product } from '../lib/api'
 import { clearSession, getFavorites, getSession, saveSession } from '../lib/session'
 
-export default function ProfilePage() {
+const ProfilePage = () => {
   const navigate = useNavigate()
   const session = getSession()
   const token = session?.token ?? ''
@@ -42,12 +42,12 @@ export default function ProfilePage() {
     return () => { active = false }
   }, [token])
 
-  function signOut() {
+  const signOut = () => {
     clearSession()
     navigate('/browse', { replace: true })
   }
 
-  async function prepareAvatar(file: File) {
+  const prepareAvatar = async (file: File) => {
     setAvatarError('')
     if (!file.type.startsWith('image/')) {
       setAvatarError('画像ファイルを選択してください。')
@@ -88,20 +88,20 @@ export default function ProfilePage() {
     }
   }
 
-  function chooseAvatar(event: ChangeEvent<HTMLInputElement>) {
+  const chooseAvatar = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.currentTarget.files?.[0]
     event.currentTarget.value = ''
     if (file) void prepareAvatar(file)
   }
 
-  function dropAvatar(event: DragEvent<HTMLDivElement>) {
+  const dropAvatar = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
     setAvatarDragging(false)
     const file = event.dataTransfer.files[0]
     if (file) void prepareAvatar(file)
   }
 
-  async function saveAvatar() {
+  const saveAvatar = async () => {
     if (!session || avatarPreview === null) return
     setAvatarBusy(true)
     setAvatarError('')
@@ -119,7 +119,7 @@ export default function ProfilePage() {
     }
   }
 
-  function closeAvatarDialog() {
+  const closeAvatarDialog = () => {
     setAvatarDialogOpen(false)
     setAvatarPreview(null)
     setAvatarError('')
@@ -208,7 +208,7 @@ export default function ProfilePage() {
   )
 }
 
-function loadImage(source: string): Promise<HTMLImageElement> {
+const loadImage = (source: string): Promise<HTMLImageElement> => {
   return new Promise((resolve, reject) => {
     const image = new Image()
     image.onload = () => resolve(image)
@@ -217,7 +217,7 @@ function loadImage(source: string): Promise<HTMLImageElement> {
   })
 }
 
-function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
+const canvasToJpeg = (canvas: HTMLCanvasElement): Promise<Blob> => {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob)
@@ -226,7 +226,7 @@ function canvasToJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
   })
 }
 
-function readBlob(blob: Blob): Promise<string> {
+const readBlob = (blob: Blob): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
     reader.onload = () => {
@@ -238,7 +238,7 @@ function readBlob(blob: Blob): Promise<string> {
   })
 }
 
-function ProductStrip({ products }: { products: Product[] }) {
+const ProductStrip = ({ products }: { products: Product[] }) => {
   return (
     <div className="profile-product-list">
       {products.map((product) => (
@@ -250,3 +250,5 @@ function ProductStrip({ products }: { products: Product[] }) {
     </div>
   )
 }
+
+export default ProfilePage

@@ -8,7 +8,7 @@ type Props = {
   mode: 'login' | 'register'
 }
 
-export default function AuthPage({ mode }: Props) {
+const AuthPage = ({ mode }: Props) => {
   const navigate = useNavigate()
   const location = useLocation()
   const [busy, setBusy] = useState(false)
@@ -17,7 +17,7 @@ export default function AuthPage({ mode }: Props) {
   const routeState = location.state as { from?: string } | null
   const returnTo = routeState?.from ?? '/browse'
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     setBusy(true)
@@ -59,3 +59,5 @@ export default function AuthPage({ mode }: Props) {
     </PageFrame>
   )
 }
+
+export default AuthPage
