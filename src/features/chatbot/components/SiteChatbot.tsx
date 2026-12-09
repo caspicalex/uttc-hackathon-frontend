@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { bottomNavIcons, uiIcons } from '../../../components/icons'
+import { useNavigate } from 'react-router-dom'
+import { uiIcons } from '../../../components/icons'
 import {
   sendSiteChatMessage,
   type SiteChatAction,
@@ -15,16 +15,13 @@ type ChatEntry = {
   action?: SiteChatAction | null
 }
 
-const HIDDEN_PATHS = new Set(['/sell', '/login', '/register'])
-
 const QUICK_QUESTIONS = [
   '出品のやり方を教えて',
-  '出品禁止のものやAIチェックは？',
+  '出品禁止の基準やAIチェックは？',
   'メッセージはどこで確認できる？',
 ]
 
 const SiteChatbot = () => {
-  const { pathname } = useLocation()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [entries, setEntries] = useState<ChatEntry[]>([])
@@ -37,8 +34,6 @@ const SiteChatbot = () => {
     if (!open || !listRef.current) return
     listRef.current.scrollTop = listRef.current.scrollHeight
   }, [entries, busy, open])
-
-  if (HIDDEN_PATHS.has(pathname)) return null
 
   const submitMessage = async (rawText: string) => {
     const text = rawText.trim()
@@ -109,8 +104,10 @@ const SiteChatbot = () => {
           </header>
 
           <div className="site-chatbot-messages" ref={listRef} aria-live="polite">
-            <div className="site-chatbot-welcome">
-              <p>こんにちは！nook の使い方、出品・購入の流れ、メッセージの確認方法など、気になることを聞いてください。</p>
+            <div className="site-chatbot-item assistant">
+              <p className="site-chatbot-bubble">
+                こんにちは！nook の使い方、出品・購入の流れ、メッセージの確認方法など、気になることを聞いてください。
+              </p>
               {entries.length === 0 && (
                 <div className="site-chatbot-suggestions">
                   {QUICK_QUESTIONS.map((question) => (
@@ -166,12 +163,13 @@ const SiteChatbot = () => {
       <button
         type="button"
         className={`site-chatbot-fab${open ? ' is-open' : ''}`}
-        aria-label={open ? '案内チャットを閉じる' : '使い方・AI案内チャットを開く'}
+        aria-label={open ? 'nookAIを閉じる' : 'nookAIを開く'}
+        title={open ? '閉じる' : 'nookAI'}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
-        <span aria-hidden="true">{open ? '×' : bottomNavIcons['メッセージ']}</span>
-        {!open && <small>AI案内</small>}
+        <span aria-hidden="true">{open ? '×' : uiIcons.sparkles}</span>
+        {!open && <small className="site-chatbot-fab-label">nookAI</small>}
       </button>
     </div>
   )

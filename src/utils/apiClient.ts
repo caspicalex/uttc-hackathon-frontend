@@ -8,7 +8,18 @@ const getApiBaseUrl = () => {
 }
 
 const readResponse = async <T>(response: Response): Promise<T> => {
-  const payload: unknown = await response.json()
+  const rawText = await response.text()
+  let payload: unknown = null
+  if (rawText) {
+    try {
+      payload = JSON.parse(rawText) as unknown
+    } catch {
+      if (!response.ok) {
+        throw new Error(`APIエラー (${response.status}): ${rawText.trim() || 'エンドポイントが見つかりません'}`)
+      }
+      throw new Error('APIからの応答形式が不正です。')
+    }
+  }
   if (!response.ok) {
     const message = typeof payload === 'object' && payload !== null && 'error' in payload && typeof payload.error === 'string'
       ? payload.error

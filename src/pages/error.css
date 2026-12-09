@@ -1,0 +1,12 @@
+.error-page-card { width: min(100%, 620px); margin: 0 auto; padding: 40px 28px; display: grid; justify-items: center; gap: 14px; text-align: center; }
+.error-code-badge { min-width: 148px; padding: 14px 22px; display: grid; gap: 3px; border-radius: 10px; }
+.error-code-badge strong { font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: .04em; }
+.error-code-badge span { font-size: 9px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+.error-code-badge.is-403 { color: #8c5a2b; background: #faf2e6; border: 1px solid #efd8b7; }
+.error-code-badge.is-404 { color: var(--green); background: #edf3e9; border: 1px solid #d4e2cd; }
+.error-code-badge.is-500 { color: #a83c32; background: #fbece9; border: 1px solid #f2cbc4; }
+.error-page-card h2 { margin: 4px 0 0; color: #324335; font-size: 18px; }
+.error-page-card p { max-width: 440px; margin: 0; color: #7b857a; font-size: 11px; line-height: 1.8; }
+.error-page-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+.error-page-actions .primary-button,
+.error-page-actions .secondary-button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; font-size: 11px; }

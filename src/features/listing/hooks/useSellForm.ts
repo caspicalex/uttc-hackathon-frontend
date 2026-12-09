@@ -9,6 +9,7 @@ import {
   uploadProductImages,
 } from '../api/listing'
 import type { PriceHistogram, ProductDescriptionStyle, ProductModerationResult } from '../api/listing'
+import { isEthicalViolation } from '../utils/moderation'
 import { getSession } from '../../../utils/session'
 
 export type ListingDraft = {
@@ -94,7 +95,6 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
         style,
         characterLimit,
       }, session.token)
-      updateDraft('description', result.description)
       try {
         const check = await moderateProduct({
           title: draft.title,
@@ -102,11 +102,18 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
           images: imageFiles,
         }, session.token)
         if (!check.is_appropriate) {
+          if (isEthicalViolation(check.violation_category, check.reason)) {
+            updateDraft('description', '')
+          } else {
+            updateDraft('description', result.description)
+          }
           setModeration(check)
+          return
         }
       } catch {
         // 出品時の最終AIチェックで再度確認されるため、ここでは説明文の反映を優先する
       }
+      updateDraft('description', result.description)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '説明文を作成できませんでした')
     } finally {

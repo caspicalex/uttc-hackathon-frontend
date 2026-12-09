@@ -1,6 +1,7 @@
 import './App.css'
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
+import ErrorBoundary from './components/ErrorBoundary'
 import SiteChatbot from './features/chatbot/components/SiteChatbot'
 import AuthPage from './features/auth/pages/AuthPage'
 import BrowsePage from './features/products/pages/BrowsePage'
@@ -10,6 +11,7 @@ import ProfilePage from './features/profile/pages/ProfilePage'
 import SellPage from './features/listing/pages/SellPage'
 import ListingCompletePage from './features/listing/pages/ListingCompletePage'
 import PurchaseCompletePage from './features/purchase/pages/PurchaseCompletePage'
+import ErrorPage from './pages/ErrorPage'
 
 const AppRoutes = () => {
   const location = useLocation()
@@ -29,10 +31,13 @@ const AppRoutes = () => {
         <Route path="/products/:id" element={<ProductPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/profile/:tab?" element={<ProfilePage />} />
-        <Route path="*" element={<Navigate to="/browse" replace />} />
+        <Route path="/403" element={<ErrorPage code={403} />} />
+        <Route path="/404" element={<ErrorPage code={404} />} />
+        <Route path="/500" element={<ErrorPage code={500} />} />
+        <Route path="*" element={<ErrorPage code={404} />} />
       </Routes>
       {showNavigation && <BottomNav />}
-      {showNavigation && <SiteChatbot />}
+      <SiteChatbot />
     </>
   )
 }
@@ -40,7 +45,9 @@ const AppRoutes = () => {
 const App = () => {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <ErrorBoundary>
+        <AppRoutes />
+      </ErrorBoundary>
     </BrowserRouter>
   )
 }
