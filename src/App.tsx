@@ -1,13 +1,15 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
-import AuthPage from './pages/AuthPage'
-import BrowsePage from './pages/BrowsePage'
-import MessagesPage from './pages/MessagesPage'
-import ProductPage from './pages/ProductPage'
-import ProfilePage from './pages/ProfilePage'
-import SellPage from './pages/SellPage'
+import AuthPage from './features/auth/pages/AuthPage'
+import BrowsePage from './features/products/pages/BrowsePage'
+import MessagesPage from './features/messages/pages/MessagesPage'
+import ProductPage from './features/products/pages/ProductPage'
+import ProfilePage from './features/profile/pages/ProfilePage'
+import SellPage from './features/listing/pages/SellPage'
+import ListingCompletePage from './features/listing/pages/ListingCompletePage'
+import PurchaseCompletePage from './features/purchase/pages/PurchaseCompletePage'
 
-function AppRoutes() {
+const AppRoutes = () => {
   const location = useLocation()
   const showNavigation = location.pathname !== '/login' && location.pathname !== '/register'
 
@@ -19,10 +21,12 @@ function AppRoutes() {
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/sell" element={<SellPage />} />
+        <Route path="/sell/complete/:id" element={<ListingCompletePage />} />
         <Route path="/purchase/:id" element={<ProductPage />} />
+        <Route path="/purchase/complete/:id" element={<PurchaseCompletePage />} />
         <Route path="/products/:id" element={<ProductPage />} />
         <Route path="/messages" element={<MessagesPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/profile/:tab?" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/browse" replace />} />
       </Routes>
       {showNavigation && <BottomNav />}
@@ -30,10 +34,12 @@ function AppRoutes() {
   )
 }
 
-export default function App() {
+const App = () => {
   return (
     <BrowserRouter>
       <AppRoutes />
     </BrowserRouter>
   )
 }
+
+export default App

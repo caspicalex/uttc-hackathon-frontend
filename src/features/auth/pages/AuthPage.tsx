@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { api } from '../lib/api'
-import { saveSession } from '../lib/session'
-import PageFrame from '../components/PageFrame'
+import { authenticate } from '../api/auth'
+import { saveSession } from '../../../utils/session'
+import PageFrame from '../../../components/PageFrame'
 
 type Props = {
   mode: 'login' | 'register'
 }
 
-export default function AuthPage({ mode }: Props) {
+const AuthPage = ({ mode }: Props) => {
   const navigate = useNavigate()
   const location = useLocation()
   const [busy, setBusy] = useState(false)
@@ -17,14 +17,14 @@ export default function AuthPage({ mode }: Props) {
   const routeState = location.state as { from?: string } | null
   const returnTo = routeState?.from ?? '/browse'
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     setBusy(true)
     setError('')
     try {
-      const session = await api.authenticate(mode, {
-        ...(isRegister ? { name: String(form.get('name') ?? '') } : {}),
+      const session = await authenticate(mode, {
+        ...(isRegister ? { name: String(form.get('name') ?? '').trim() } : {}),
         email: String(form.get('email') ?? ''),
         password: String(form.get('password') ?? ''),
       })
@@ -59,3 +59,5 @@ export default function AuthPage({ mode }: Props) {
     </PageFrame>
   )
 }
+
+export default AuthPage
