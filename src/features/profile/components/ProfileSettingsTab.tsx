@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { apiRequest } from '../../../utils/apiClient'
+import { getSession } from '../../../utils/session'
+import { showToast } from '../../../utils/toast'
 import { applyTheme, getStoredTheme, type ThemePreference } from '../../../utils/theme'
 
 type Props = {
@@ -47,7 +50,25 @@ const NotificationOption = ({
 
 const ProfileSettingsTab = ({ userId }: Props) => {
   const storageKey = `nook-notifications:${userId}`
+  const token = getSession()?.token ?? ''
   const [theme, setTheme] = useState<ThemePreference>(getStoredTheme)
+  const [sendReadReceipts, setSendReadReceipts] = useState(true)
+  const [readReceiptLoading, setReadReceiptLoading] = useState(Boolean(token))
+  const [readReceiptSaving, setReadReceiptSaving] = useState(false)
+
+  useEffect(() => {
+    if (!token) return
+    let active = true
+    apiRequest<{ sendReadReceipts: boolean }>('/api/me/preferences', {}, token)
+      .then((res) => {
+        if (active) setSendReadReceipts(res.sendReadReceipts)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setReadReceiptLoading(false)
+      })
+    return () => { active = false }
+  }, [token])
 
   const handleThemeChange = (next: string) => {
     if (next === 'system' || next === 'light' || next === 'dark') {
@@ -59,6 +80,25 @@ const ProfileSettingsTab = ({ userId }: Props) => {
   const saveNotifications = (key: 'messages' | 'favorites', enabled: boolean) => {
     const current = readNotificationSettings(storageKey)
     localStorage.setItem(storageKey, JSON.stringify({ ...current, [key]: enabled }))
+  }
+
+  const handleReadReceiptsChange = async (enabled: boolean) => {
+    if (!token) return
+    const previous = sendReadReceipts
+    setSendReadReceipts(enabled)
+    setReadReceiptSaving(true)
+    try {
+      await apiRequest<{ sendReadReceipts: boolean }>('/api/me/preferences', {
+        method: 'PUT',
+        body: JSON.stringify({ sendReadReceipts: enabled }),
+      }, token)
+      showToast(enabled ? '既読通知をオンにしました' : '既読通知をオフにしました')
+    } catch {
+      setSendReadReceipts(previous)
+      showToast('既読設定を保存できませんでした', 'error')
+    } finally {
+      setReadReceiptSaving(false)
+    }
   }
 
   return (
@@ -76,6 +116,19 @@ const ProfileSettingsTab = ({ userId }: Props) => {
           <option value="dark">ダークモード</option>
         </select>
       </label>
+      <h3>プライバシー</h3>
+      <label className="notification-option">
+        <span>メッセージの既読を相手に伝える</span>
+        <input
+          type="checkbox"
+          checked={sendReadReceipts}
+          disabled={readReceiptLoading || readReceiptSaving}
+          onChange={(event) => void handleReadReceiptsChange(event.target.checked)}
+        />
+      </label>
+      <p className="profile-settings-note">
+        オフにすると、あなたがメッセージを開いても相手の画面に「既読」と表示されなくなります。
+      </p>
       <h3>通知設定</h3>
       <NotificationOption
         storageKey={storageKey}

@@ -22,6 +22,7 @@ const MessagesPage = () => {
     error,
     fatalError,
     sendMessage,
+    toggleReaction,
     refreshNow,
   } = useMessagesInbox({ selectedId, productFilter, roleFilter, updateParams })
 
@@ -57,6 +58,7 @@ const MessagesPage = () => {
           busy={busy}
           refreshing={refreshing}
           onSend={sendMessage}
+          onToggleReaction={toggleReaction}
           onRefresh={refreshNow}
           onResetFilter={() => updateParams({ productId: '', role: 'all', conversationId: '' })}
         />

@@ -35,3 +35,23 @@ export const getMyProducts = async (token: string) =>
 
 export const getMyPurchases = async (token: string) =>
   (await apiRequest<ApiProduct[]>('/api/me/purchases', {}, token)).map(mapApiProduct)
+
+export type ItemComment = {
+  id: string
+  itemId: string
+  userId: string
+  username: string
+  avatarData?: string
+  isSeller: boolean
+  content: string
+  createdAt: string
+}
+
+export const getProductComments = (productId: string) =>
+  apiRequest<ItemComment[]>(`/api/products/${encodeURIComponent(productId)}/comments`)
+
+export const createProductComment = (productId: string, content: string, token: string) =>
+  apiRequest<ItemComment>(`/api/products/${encodeURIComponent(productId)}/comments`, {
+    method: 'POST',
+    body: JSON.stringify({ content }),
+  }, token)

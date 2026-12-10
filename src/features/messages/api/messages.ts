@@ -1,5 +1,5 @@
 import { apiRequest } from '../../../utils/apiClient'
-import type { Conversation, Message } from '../types'
+import type { Conversation, Message, MessageReaction } from '../types'
 
 type ApiMessage = Omit<Message, 'senderName'> & { senderUsername: string }
 type ApiConversation = Omit<Conversation, 'buyerName' | 'sellerName' | 'messages'> & {
@@ -14,6 +14,8 @@ const mapMessage = (message: ApiMessage): Message => ({
   senderName: message.senderUsername,
   text: message.text,
   createdAt: message.createdAt,
+  readAt: message.readAt ?? null,
+  reactions: message.reactions ?? [],
 })
 
 const mapConversation = (conversation: ApiConversation): Conversation => ({
@@ -43,3 +45,9 @@ export const sendMessage = async (conversationId: string, text: string, token: s
     method: 'POST',
     body: JSON.stringify({ text }),
   }, token))
+
+export const toggleMessageReaction = async (messageId: string, emoji: string, token: string) =>
+  (await apiRequest<{ reactions: MessageReaction[] }>(`/api/messages/${encodeURIComponent(messageId)}/reaction`, {
+    method: 'PUT',
+    body: JSON.stringify({ emoji }),
+  }, token)).reactions ?? []

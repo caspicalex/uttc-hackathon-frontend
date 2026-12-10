@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import type { BrowseAuthMode, BrowseDialogName } from '../components/BrowseDialog'
 import { authenticate } from '../../auth/api/auth'
 import type { User } from '../../auth/types'
@@ -23,9 +23,10 @@ const loadInitialFavorites = (): string[] => {
 
 export const useBrowseCatalog = () => {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [products, setProducts] = useState<Product[]>(import.meta.env.DEV ? sampleProducts : [])
-  const [category, setCategory] = useState('すべて')
-  const [subcategory, setSubcategory] = useState('すべて')
+  const [category, setCategory] = useState(() => searchParams.get('category') || 'すべて')
+  const [subcategory, setSubcategory] = useState(() => searchParams.get('subcategory') || 'すべて')
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useState<string[]>(loadInitialFavorites)
   const [sortBy, setSortBy] = useState('new')

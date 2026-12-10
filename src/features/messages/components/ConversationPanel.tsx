@@ -1,9 +1,29 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import type { Conversation, Message } from '../types'
+import type { Conversation, Message, MessageReaction } from '../types'
 import type { Product } from '../../products/types'
 import type { RoleFilter } from '../utils/threadSelectors'
 import ConversationEmptyState from './ConversationEmptyState'
+
+const REACTION_EMOJIS = ['👍', '❤️', '😊', '😂', '😮', '🙏'] as const
+
+const groupReactions = (reactions: MessageReaction[], userId: string) => {
+  const counts = new Map<string, { emoji: string; count: number; reactedByMe: boolean }>()
+  for (const reaction of reactions) {
+    const existing = counts.get(reaction.emoji)
+    if (existing) {
+      existing.count += 1
+      if (reaction.userId === userId) existing.reactedByMe = true
+    } else {
+      counts.set(reaction.emoji, {
+        emoji: reaction.emoji,
+        count: 1,
+        reactedByMe: reaction.userId === userId,
+      })
+    }
+  }
+  return Array.from(counts.values())
+}
 
 type Props = {
   thread?: Conversation
@@ -17,6 +37,7 @@ type Props = {
   busy: boolean
   refreshing: boolean
   onSend(text: string): Promise<boolean>
+  onToggleReaction(messageId: string, emoji: string): Promise<void>
   onRefresh(): void
   onResetFilter(): void
 }
@@ -33,16 +54,23 @@ const ConversationPanel = ({
   busy,
   refreshing,
   onSend,
+  onToggleReaction,
   onRefresh,
   onResetFilter,
 }: Props) => {
   const [draft, setDraft] = useState('')
+  const [openPickerId, setOpenPickerId] = useState<string | null>(null)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!draft.trim()) return
     const ok = await onSend(draft)
     if (ok) setDraft('')
+  }
+
+  const handleSelectReaction = (messageId: string, emoji: string) => {
+    setOpenPickerId(null)
+    void onToggleReaction(messageId, emoji)
   }
 
   return (
@@ -64,13 +92,69 @@ const ConversationPanel = ({
           <div className="conversation-messages" aria-live="polite">
             {messages.length === 0
               ? <p className="conversation-intro">商品について気になることや、発送・受け取りの相談をしてみましょう。</p>
-              : messages.map((message) => (
-                <article className={`chat-message${message.senderId === userId ? ' mine' : ''}`} key={message.id}>
-                  <span>{message.senderName}</span>
-                  <p>{message.text}</p>
-                  <time>{new Date(message.createdAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
-                </article>
-              ))}
+              : messages.map((message) => {
+                const isMine = message.senderId === userId
+                const grouped = groupReactions(message.reactions ?? [], userId)
+                const myReaction = message.reactions?.find((r) => r.userId === userId)?.emoji ?? ''
+                const pickerOpen = openPickerId === message.id
+                return (
+                  <article className={`chat-message${isMine ? ' mine' : ''}`} key={message.id}>
+                    <span>{message.senderName}</span>
+                    <div className="chat-message-row">
+                      <p className="chat-bubble-body">{message.text}</p>
+                      <div className="chat-reaction-anchor">
+                        <button
+                          type="button"
+                          className={`chat-react-trigger${pickerOpen ? ' is-open' : ''}`}
+                          aria-label="リアクションを追加"
+                          aria-expanded={pickerOpen}
+                          title="リアクション"
+                          onClick={() => setOpenPickerId((current) => current === message.id ? null : message.id)}
+                        >
+                          ☺
+                        </button>
+                        {pickerOpen && (
+                          <div className="chat-reaction-picker" role="menu" aria-label="リアクションを選択">
+                            {REACTION_EMOJIS.map((emoji) => (
+                              <button
+                                key={emoji}
+                                type="button"
+                                role="menuitem"
+                                className={myReaction === emoji ? 'selected' : ''}
+                                aria-label={`${emoji}でリアクション`}
+                                onClick={() => handleSelectReaction(message.id, emoji)}
+                              >
+                                {emoji}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    {grouped.length > 0 && (
+                      <div className="chat-reactions" aria-label="リアクション一覧">
+                        {grouped.map(({ emoji, count, reactedByMe }) => (
+                          <button
+                            key={emoji}
+                            type="button"
+                            className={`chat-reaction-pill${reactedByMe ? ' is-mine' : ''}`}
+                            aria-pressed={reactedByMe}
+                            title={reactedByMe ? 'タップしてリアクションを取り消す' : `${emoji}でリアクション`}
+                            onClick={() => handleSelectReaction(message.id, emoji)}
+                          >
+                            <span>{emoji}</span>
+                            {count > 1 && <b>{count}</b>}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <div className="chat-message-meta">
+                      {isMine && message.readAt && <b className="chat-read-badge">既読</b>}
+                      <time>{new Date(message.createdAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
+                    </div>
+                  </article>
+                )
+              })}
           </div>
           <form className="conversation-form" onSubmit={(event) => void handleSubmit(event)}>
             <input

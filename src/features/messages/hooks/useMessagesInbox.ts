@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getConversations, getMessages, sendMessage as sendMessageApi } from '../api/messages'
+import { getConversations, getMessages, sendMessage as sendMessageApi, toggleMessageReaction } from '../api/messages'
 import type { Conversation, Message } from '../types'
 import { getProduct, getProducts } from '../../products/api/products'
 import type { Product } from '../../products/types'
@@ -180,6 +180,18 @@ export const useMessagesInbox = ({ selectedId, productFilter, roleFilter, update
     }
   }, [activeConversationId, handleError, setError, token, userId])
 
+  const toggleReaction = useCallback(async (messageId: string, emoji: string) => {
+    if (!token) return
+    try {
+      const reactions = await toggleMessageReaction(messageId, emoji, token)
+      setMessages((current) => current.map((message) => message.id === messageId
+        ? { ...message, reactions }
+        : message))
+    } catch (reason) {
+      handleError(reason, 'リアクションを更新できませんでした')
+    }
+  }, [handleError, token])
+
   const refreshNow = useCallback(() => {
     void refreshRef.current?.(true)
   }, [])
@@ -198,6 +210,7 @@ export const useMessagesInbox = ({ selectedId, productFilter, roleFilter, update
     error,
     fatalError,
     sendMessage,
+    toggleReaction,
     refreshNow,
   }
 }

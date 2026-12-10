@@ -9,6 +9,7 @@ import BrowsePage from './features/products/pages/BrowsePage'
 import MessagesPage from './features/messages/pages/MessagesPage'
 import ProductPage from './features/products/pages/ProductPage'
 import ProfilePage from './features/profile/pages/ProfilePage'
+import PublicProfilePage from './features/profile/pages/PublicProfilePage'
 import SellPage from './features/listing/pages/SellPage'
 import ListingCompletePage from './features/listing/pages/ListingCompletePage'
 import PurchaseCompletePage from './features/purchase/pages/PurchaseCompletePage'
@@ -32,6 +33,7 @@ const AppRoutes = () => {
         <Route path="/products/:id" element={<ProductPage />} />
         <Route path="/messages" element={<MessagesPage />} />
         <Route path="/profile/:tab?" element={<ProfilePage />} />
+        <Route path="/users/:id" element={<PublicProfilePage />} />
         <Route path="/403" element={<ErrorPage code={403} />} />
         <Route path="/404" element={<ErrorPage code={404} />} />
         <Route path="/500" element={<ErrorPage code={500} />} />
