@@ -5,7 +5,7 @@ import { getSession } from '../utils/session'
 
 type Props = {
   eyebrow: string
-  title: string
+  title: ReactNode
   description?: string
   children: ReactNode
 }

@@ -16,16 +16,16 @@ import { useProfileData } from '../hooks/useProfileData'
 import { useShippingAddressForm } from '../hooks/useShippingAddressForm'
 import '../profile.css'
 
-const tabContent: Record<string, { title: string; description: string }> = {
-  overview: { title: 'マイページトップ', description: '商品やアカウントの状況をまとめて確認できます。' },
-  favorites: { title: 'お気に入り', description: '気になる商品をいつでも見返せます。' },
-  listings: { title: '出品中', description: '出品した商品の状態を確認できます。' },
-  transactions: { title: '取引中', description: '進行中の取引と購入済みの商品を確認できます。' },
-  history: { title: '閲覧履歴', description: '最近チェックした商品を確認できます。' },
-  profile: { title: 'プロフィール', description: 'プロフィール情報と画像を管理できます。' },
-  address: { title: 'お届け先住所', description: '購入した商品の配送先を登録します。' },
-  payment: { title: '支払い方法', description: '安全な決済サービスとの連携について確認できます。' },
-  settings: { title: '各種設定', description: '通知などのアカウント設定を管理できます。' },
+const tabContent: Record<string, { kicker: string; title: string; description: string }> = {
+  overview: { kicker: 'OVERVIEW', title: 'マイページトップ', description: '商品やアカウントの状況をまとめて確認できます。' },
+  favorites: { kicker: 'FAVORITES', title: 'お気に入り', description: '気になる商品をいつでも見返せます。' },
+  listings: { kicker: 'LISTINGS', title: '出品中', description: '出品した商品の状態を確認できます。' },
+  transactions: { kicker: 'IN TRANSACTION', title: '取引中', description: '進行中の取引と購入済みの商品を確認できます。' },
+  history: { kicker: 'RECENTLY VIEWED', title: '閲覧履歴', description: '最近チェックした商品を確認できます。' },
+  profile: { kicker: 'PROFILE', title: 'プロフィール', description: 'プロフィール情報と画像を管理できます。' },
+  address: { kicker: 'SHIPPING ADDRESS', title: 'お届け先住所', description: '購入した商品の配送先を登録します。' },
+  payment: { kicker: 'PAYMENT', title: '支払い方法', description: '安全な決済サービスとの連携について確認できます。' },
+  settings: { kicker: 'SETTINGS', title: '各種設定', description: '通知などのアカウント設定を管理できます。' },
 }
 
 const ProfilePage = () => {
@@ -50,8 +50,18 @@ const ProfilePage = () => {
     return <ErrorPage code={data.fatalError} />
   }
 
+  const pageTitle = tab === 'overview' ? (
+    'マイページ'
+  ) : (
+    <span className="page-title-breadcrumb">
+      <Link to="/profile">マイページ</Link>
+      <span className="page-title-separator" aria-hidden="true">›</span>
+      <span>{content.title}</span>
+    </span>
+  )
+
   return (
-    <PageFrame eyebrow="YOUR NOOK" title="マイページ" description={content.description}>
+    <PageFrame eyebrow="YOUR NOOK" title={pageTitle} description={content.description}>
       {!session || !profileUser ? (
         <div className="page-card sign-in-prompt">
           <h2>ログインして、nookをもっと便利に</h2>
@@ -63,7 +73,7 @@ const ProfilePage = () => {
           <ProfileSidebar />
           <section className="profile-main" aria-labelledby="profile-tab-title">
             <header className="profile-main-heading">
-              <div><span className="section-kicker">ACCOUNT</span><h2 id="profile-tab-title">{content.title}</h2></div>
+              <div><span className="section-kicker">{content.kicker}</span><h2 id="profile-tab-title">{content.title}</h2></div>
               {tab === 'overview' && <Link className="primary-button" to="/sell">＋ 出品する</Link>}
             </header>
             {data.error && <p className="page-error" role="alert">{data.error}</p>}
