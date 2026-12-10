@@ -15,6 +15,9 @@
   --muted: #788078;
   --green: #2f6048;
   --green-dark: #244a37;
+  --green-soft: #dfece3;
+  --green-soft-border: #bfd6c6;
+  --green-soft-ink: #47745a;
   --green-pale: #edf2e8;
   --orange: #e58254;
   --line: #e9e9e1;
@@ -47,6 +50,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   --muted: #98a598;
   --green: #4e926c;
   --green-dark: #3d7a58;
+  --green-soft: #24392d;
+  --green-soft-border: #365744;
+  --green-soft-ink: #8ec9a6;
   --green-pale: #1f2d25;
   --orange: #eb9369;
   --line: #2a342d;
@@ -75,8 +81,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :root[data-theme='dark'] .profile-stats,
 :root[data-theme='dark'] .profile-overview-panel,
 :root[data-theme='dark'] .profile-product,
+:root[data-theme='dark'] .account-product,
 :root[data-theme='dark'] .profile-message-panel,
 :root[data-theme='dark'] .completion-card,
+:root[data-theme='dark'] .listing-review,
 :root[data-theme='dark'] .modal,
 :root[data-theme='dark'] .avatar-modal,
 :root[data-theme='dark'] .listing-assistant,
@@ -91,6 +99,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :root[data-theme='dark'] .hero,
 :root[data-theme='dark'] .ai-banner,
 :root[data-theme='dark'] .detail-gallery,
+:root[data-theme='dark'] .detail-image,
+:root[data-theme='dark'] .listing-review-image,
+:root[data-theme='dark'] .listing-review-images,
 :root[data-theme='dark'] .profile-empty,
 :root[data-theme='dark'] .conversation-intro,
 :root[data-theme='dark'] .thread-role-tabs,
@@ -98,9 +109,33 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :root[data-theme='dark'] .price-histogram,
 :root[data-theme='dark'] .image-dropzone,
 :root[data-theme='dark'] .site-chatbot-header,
-:root[data-theme='dark'] .site-chatbot-form {
+:root[data-theme='dark'] .site-chatbot-form,
+:root[data-theme='dark'] .ai-generate,
+:root[data-theme='dark'] .detail-tags span,
+:root[data-theme='dark'] .listing-steps li > .listing-step-indicator {
   background: #222c26;
   border-color: var(--line);
+  color: #dce5dc;
+}
+
+:root[data-theme='dark'] .listing-steps li.current {
+  color: #82c89f;
+}
+
+:root[data-theme='dark'] .listing-steps li.current > span:first-child {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+:root[data-theme='dark'] .listing-steps li.done > span:first-child {
+  background: var(--green-soft);
+  border-color: var(--green-soft-border);
+  color: var(--green-soft-ink);
+}
+
+:root[data-theme='dark'] .listing-steps li:first-child::after {
+  background: #314037;
 }
 
 :root[data-theme='dark'] .thread-option,
@@ -110,16 +145,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :root[data-theme='dark'] textarea,
 :root[data-theme='dark'] .secondary-button,
 :root[data-theme='dark'] .error-secondary-btn,
-:root[data-theme='dark'] .theme-toggle-button,
+:root[data-theme='dark'] .detail-image-thumbnails button,
 :root[data-theme='dark'] .site-chatbot-suggestions button {
   background: #171e1a;
   border-color: #303d34;
   color: var(--ink);
 }
 
-:root[data-theme='dark'] .theme-toggle-button.active {
+:root[data-theme='dark'] .condition-tag,
+:root[data-theme='dark'] .heart-button,
+:root[data-theme='dark'] .product-actions button {
+  background: #18201bed;
+  color: #dce5dc;
+}
+
+:root[data-theme='dark'] .product-actions button:last-child {
   background: var(--green);
-  border-color: var(--green);
   color: #fff;
 }
 
@@ -159,13 +200,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: #ecf2ec;
 }
 
+:root[data-theme='dark'] label,
+:root[data-theme='dark'] .notification-option,
+:root[data-theme='dark'] .settings-select-row,
+:root[data-theme='dark'] .profile-details dd,
+:root[data-theme='dark'] .listing-review-copy .listing-review-description,
+:root[data-theme='dark'] .detail-description {
+  color: #d3ded3;
+}
+
 :root[data-theme='dark'] p,
 :root[data-theme='dark'] small,
 :root[data-theme='dark'] dt,
 :root[data-theme='dark'] .profile-sidebar-link,
 :root[data-theme='dark'] .bottom-nav-link,
 :root[data-theme='dark'] .header-action-icon {
-  color: #a4b2a5;
+  color: #a9b8aa;
+}
+
+:root[data-theme='dark'] .settings-select-row,
+:root[data-theme='dark'] .notification-option {
+  border-color: var(--line);
 }
 
 :root[data-theme='dark'] .bottom-nav-link.active,

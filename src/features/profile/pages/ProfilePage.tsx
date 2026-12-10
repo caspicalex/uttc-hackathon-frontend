@@ -165,7 +165,7 @@ const ProfilePage = () => {
                   </section>
                 )}
                 {tab === 'settings' && (
-                  <ProfileSettingsTab userId={userId} onSignOut={data.signOut} />
+                  <ProfileSettingsTab userId={userId} />
                 )}
               </>
             )}

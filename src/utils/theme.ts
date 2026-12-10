@@ -1,17 +1,47 @@
-export type ThemeMode = 'light' | 'dark'
+export type ThemePreference = 'system' | 'light' | 'dark'
+export type ResolvedTheme = 'light' | 'dark'
 
 const THEME_STORAGE_KEY = 'nook-theme'
 
-export const getStoredTheme = (): ThemeMode => {
-  if (typeof window === 'undefined') return 'light'
+let mediaQuery: MediaQueryList | null = null
+let mediaListener: (() => void) | null = null
+
+export const getStoredTheme = (): ThemePreference => {
+  if (typeof window === 'undefined') return 'system'
   const stored = localStorage.getItem(THEME_STORAGE_KEY)
-  return stored === 'dark' ? 'dark' : 'light'
+  if (stored === 'light' || stored === 'dark' || stored === 'system') return stored
+  return 'system'
 }
 
-export const applyTheme = (mode: ThemeMode) => {
-  if (typeof document === 'undefined') return
-  document.documentElement.dataset.theme = mode
-  localStorage.setItem(THEME_STORAGE_KEY, mode)
+const resolveTheme = (preference: ThemePreference): ResolvedTheme => {
+  if (preference === 'light' || preference === 'dark') return preference
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark'
+  }
+  return 'light'
+}
+
+const detachSystemListener = () => {
+  if (mediaQuery && mediaListener) {
+    mediaQuery.removeEventListener('change', mediaListener)
+  }
+  mediaQuery = null
+  mediaListener = null
+}
+
+export const applyTheme = (preference: ThemePreference) => {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return
+  localStorage.setItem(THEME_STORAGE_KEY, preference)
+  document.documentElement.dataset.theme = resolveTheme(preference)
+  detachSystemListener()
+
+  if (preference === 'system') {
+    mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    mediaListener = () => {
+      document.documentElement.dataset.theme = resolveTheme('system')
+    }
+    mediaQuery.addEventListener('change', mediaListener)
+  }
 }
 
 export const initTheme = () => {

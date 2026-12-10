@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import { uiIcons } from '../../../components/icons'
-import { applyTheme, getStoredTheme, type ThemeMode } from '../../../utils/theme'
+import { applyTheme, getStoredTheme, type ThemePreference } from '../../../utils/theme'
 
 type Props = {
   userId: string
-  onSignOut(): void
 }
 
 const readNotificationSettings = (storageKey: string): { messages: boolean; favorites: boolean } => {
@@ -47,13 +45,15 @@ const NotificationOption = ({
   )
 }
 
-const ProfileSettingsTab = ({ userId, onSignOut }: Props) => {
+const ProfileSettingsTab = ({ userId }: Props) => {
   const storageKey = `nook-notifications:${userId}`
-  const [theme, setTheme] = useState<ThemeMode>(getStoredTheme)
+  const [theme, setTheme] = useState<ThemePreference>(getStoredTheme)
 
-  const selectTheme = (next: ThemeMode) => {
-    setTheme(next)
-    applyTheme(next)
+  const handleThemeChange = (next: string) => {
+    if (next === 'system' || next === 'light' || next === 'dark') {
+      setTheme(next)
+      applyTheme(next)
+    }
   }
 
   const saveNotifications = (key: 'messages' | 'favorites', enabled: boolean) => {
@@ -63,29 +63,19 @@ const ProfileSettingsTab = ({ userId, onSignOut }: Props) => {
 
   return (
     <section className="page-card profile-settings-card">
-      <div className="theme-setting-section">
-        <h3>外観テーマ</h3>
-        <div className="theme-toggle-group" role="group" aria-label="外観テーマの選択">
-          <button
-            type="button"
-            className={`theme-toggle-button${theme === 'light' ? ' active' : ''}`}
-            aria-pressed={theme === 'light'}
-            onClick={() => selectTheme('light')}
-          >
-            <span aria-hidden="true">{uiIcons.sun}</span>
-            ライトモード
-          </button>
-          <button
-            type="button"
-            className={`theme-toggle-button${theme === 'dark' ? ' active' : ''}`}
-            aria-pressed={theme === 'dark'}
-            onClick={() => selectTheme('dark')}
-          >
-            <span aria-hidden="true">{uiIcons.moon}</span>
-            ダークモード
-          </button>
-        </div>
-      </div>
+      <h3>外観</h3>
+      <label className="settings-select-row">
+        <span>外観テーマ</span>
+        <select
+          value={theme}
+          aria-label="外観テーマ"
+          onChange={(event) => handleThemeChange(event.target.value)}
+        >
+          <option value="system">システムに合わせる</option>
+          <option value="light">ライトモード</option>
+          <option value="dark">ダークモード</option>
+        </select>
+      </label>
       <h3>通知設定</h3>
       <NotificationOption
         storageKey={storageKey}
@@ -99,10 +89,6 @@ const ProfileSettingsTab = ({ userId, onSignOut }: Props) => {
         label="お気に入り商品の更新通知"
         onSave={saveNotifications}
       />
-      <div className="profile-signout">
-        <span>このアカウントからログアウトします。</span>
-        <button className="secondary-button" type="button" onClick={onSignOut}>ログアウト</button>
-      </div>
     </section>
   )
 }

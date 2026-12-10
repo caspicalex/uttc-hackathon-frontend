@@ -70,8 +70,10 @@
 .listing-steps li:first-child::after { position: absolute; z-index: 0; top: 13px; left: 60%; width: 80%; height: 1px; background: #e3e8df; content: ''; }
 .listing-steps li > .listing-step-indicator { position: relative; z-index: 1; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #dfe5dc; border-radius: 50%; background: #fff; font-size: 11px; }
 .listing-steps li .listing-step-label { position: relative; z-index: 1; width: auto; height: auto; padding: 0 6px; border: 0; font-size: 11px; white-space: nowrap; }
-.listing-steps li.current, .listing-steps li.done { color: #456b49; font-weight: 600; }
-.listing-steps li.current > span:first-child, .listing-steps li.done > span:first-child { border-color: var(--green); color: #fff; background: var(--green); }
+.listing-steps li.current { color: #456b49; font-weight: 600; }
+.listing-steps li.done { color: var(--green-soft-ink); font-weight: 500; }
+.listing-steps li.current > span:first-child { border-color: var(--green); color: #fff; background: var(--green); }
+.listing-steps li.done > span:first-child { border-color: var(--green-soft-border); color: var(--green-soft-ink); background: var(--green-soft); }
 .listing-steps li .listing-step-label { color: inherit; }
 .listing-completion-success { display: flex; align-items: center; justify-content: center; gap: 20px; margin-bottom: 15px; }
 .listing-completion-success .completion-mark { margin: 0; }
