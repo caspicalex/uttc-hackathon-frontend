@@ -6,6 +6,7 @@ import GlobalToast from './components/GlobalToast'
 import SiteChatbot from './features/chatbot/components/SiteChatbot'
 import AuthPage from './features/auth/pages/AuthPage'
 import BrowsePage from './features/products/pages/BrowsePage'
+import ItemsCatalogPage from './features/products/pages/ItemsCatalogPage'
 import MessagesPage from './features/messages/pages/MessagesPage'
 import ProductPage from './features/products/pages/ProductPage'
 import ProfilePage from './features/profile/pages/ProfilePage'
@@ -24,6 +25,7 @@ const AppRoutes = () => {
       <Routes>
         <Route path="/" element={<BrowsePage />} />
         <Route path="/browse" element={<BrowsePage />} />
+        <Route path="/items" element={<ItemsCatalogPage />} />
         <Route path="/login" element={<AuthPage mode="login" />} />
         <Route path="/register" element={<AuthPage mode="register" />} />
         <Route path="/sell" element={<SellPage />} />

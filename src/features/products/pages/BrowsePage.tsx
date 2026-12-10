@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useRef, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import HeaderActions from '../../../components/HeaderActions'
 import Icon from '../../../components/Icon'
 import BrowseAiPromoSection from '../components/BrowseAiPromoSection'
@@ -10,8 +11,44 @@ import { productCategories } from '../data/categories'
 import { useBrowseCatalog } from '../hooks/useBrowseCatalog'
 import '../products.css'
 
+const HOME_MAX_ITEMS = 20
+
 const BrowsePage = () => {
+  const navigate = useNavigate()
   const catalog = useBrowseCatalog()
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const buildItemsUrl = (overrides?: { q?: string; category?: string; subcategory?: string }) => {
+    const params = new URLSearchParams()
+    const q = (overrides?.q ?? catalog.query).trim()
+    const cat = overrides?.category ?? catalog.category
+    const sub = overrides?.subcategory ?? catalog.subcategory
+    if (q) params.set('q', q)
+    if (cat && cat !== 'すべて') params.set('category', cat)
+    if (sub && sub !== 'すべて') params.set('subcategory', sub)
+    const qs = params.toString()
+    return qs ? `/items?${qs}` : '/items'
+  }
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    navigate(buildItemsUrl())
+  }
+
+  const previewProducts = catalog.visibleProducts.slice(0, HOME_MAX_ITEMS)
+  const totalCount = catalog.visibleProducts.length
+  const allItemsUrl = buildItemsUrl()
 
   return (
     <div className="app-shell">
@@ -20,16 +57,17 @@ const BrowsePage = () => {
           <span className="brand-mark"><Icon name="leaf" size={21} /></span>
           <span>nook<span className="brand-period">.</span></span>
         </Link>
-        <div className="search-box">
+        <form className="search-box" role="search" onSubmit={handleSearchSubmit}>
           <Icon name="search" size={19} />
           <input
+            ref={searchInputRef}
             aria-label="商品を検索"
-            placeholder="なにをお探しですか？"
+            placeholder="なにをお探しですか？（Enterで全件検索）"
             value={catalog.query}
             onChange={(event) => catalog.setQuery(event.target.value)}
           />
           <kbd>⌘ K</kbd>
-        </div>
+        </form>
         <HeaderActions user={catalog.user} token={catalog.token} />
       </header>
 
@@ -50,14 +88,23 @@ const BrowsePage = () => {
         <section className="items-section" id="items">
           <div className="items-heading">
             <div><span className="section-kicker">A LITTLE SOMETHING FOR YOU</span><h2>新着アイテム<span className="heading-dot">.</span></h2></div>
-            <button className="view-all" onClick={catalog.resetFilters}>すべて見る <Icon name="arrow" size={17} /></button>
+            <Link className="view-all" to={allItemsUrl}>すべて見る <Icon name="arrow" size={17} /></Link>
           </div>
           <div className="items-toolbar">
-            <p>{catalog.query ? `「${catalog.query}」の検索結果` : 'ひとつずつ、次の持ち主を待っているもの。'} <span>{catalog.productLoadFailed ? '—' : `${catalog.visibleProducts.length}件`}</span></p>
+            <p>
+              {catalog.query ? `「${catalog.query}」の検索結果` : 'ひとつずつ、次の持ち主を待っているもの。'}
+              <span>
+                {catalog.productLoadFailed
+                  ? '—'
+                  : totalCount > HOME_MAX_ITEMS
+                    ? `${previewProducts.length}件表示 / 全${totalCount}件`
+                    : `${totalCount}件`}
+              </span>
+            </p>
             <label className="sort-control">並び替え <select value={catalog.sortBy} onChange={(event) => catalog.setSortBy(event.target.value)}><option value="new">新着順</option><option value="price">価格の低い順</option></select></label>
           </div>
           <BrowseProductGrid
-            products={catalog.visibleProducts}
+            products={previewProducts}
             favorites={catalog.favorites}
             loading={catalog.loading}
             busy={catalog.busy}
@@ -68,6 +115,13 @@ const BrowsePage = () => {
             onStartConversation={catalog.startConversation}
             onBuyProduct={catalog.buyProduct}
           />
+          {totalCount > HOME_MAX_ITEMS && (
+            <div className="items-more-wrap">
+              <Link className="secondary-button" to={allItemsUrl}>
+                すべての商品を見る（全{totalCount}件） <Icon name="arrow" size={17} />
+              </Link>
+            </div>
+          )}
         </section>
 
         <BrowseAiPromoSection onOpenSellDialog={() => catalog.openDialog('sell')} />

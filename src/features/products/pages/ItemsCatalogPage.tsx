@@ -1,0 +1,311 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import Icon from '../../../components/Icon'
+import PageFrame from '../../../components/PageFrame'
+import { createConversation } from '../../messages/api/messages'
+import { purchaseProduct } from '../../purchase/api/purchase'
+import { getProducts } from '../api/products'
+import BrowseProductGrid from '../components/BrowseProductGrid'
+import { browseCategoryItems, getSubcategories } from '../data/categories'
+import { sampleProducts } from '../data/sampleProducts'
+import type { Product } from '../types'
+import { getSession } from '../../../utils/session'
+import { showToast } from '../../../utils/toast'
+import '../products.css'
+
+const PAGE_SIZE = 24
+
+const loadFavorites = (): string[] => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('nook-favorites') ?? '[]') as unknown
+    return Array.isArray(saved) && saved.every((id) => typeof id === 'string') ? saved : []
+  } catch {
+    return []
+  }
+}
+
+const ItemsCatalogPage = () => {
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const session = getSession()
+  const token = session?.token ?? ''
+  const user = session?.user ?? null
+
+  const query = searchParams.get('q') ?? ''
+  const category = searchParams.get('category') || 'すべて'
+  const subcategory = searchParams.get('subcategory') || 'すべて'
+  const sortBy = searchParams.get('sort') || 'new'
+  const rawPage = Number(searchParams.get('page') || '1')
+  const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1
+
+  const [draftQuery, setDraftQuery] = useState(query)
+  const [products, setProducts] = useState<Product[]>(import.meta.env.DEV ? sampleProducts : [])
+  const [favorites, setFavorites] = useState<string[]>(loadFavorites)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [backendReady, setBackendReady] = useState(false)
+  const [backendError, setBackendError] = useState('')
+
+  useEffect(() => {
+    setDraftQuery(query)
+  }, [query])
+
+  useEffect(() => {
+    let active = true
+    getProducts().then((items) => {
+      if (!active) return
+      setProducts(items)
+      setBackendReady(true)
+      setBackendError('')
+    }).catch((reason: unknown) => {
+      if (!active) return
+      setBackendReady(false)
+      setBackendError(reason instanceof Error ? reason.message : '商品を読み込めませんでした')
+    }).finally(() => {
+      if (active) setLoading(false)
+    })
+    return () => { active = false }
+  }, [])
+
+  const updateParams = (updates: Record<string, string | null>) => {
+    const next = new URLSearchParams(searchParams)
+    for (const [key, value] of Object.entries(updates)) {
+      if (!value || value === 'すべて' || (key === 'page' && value === '1') || (key === 'sort' && value === 'new')) {
+        next.delete(key)
+      } else {
+        next.set(key, value)
+      }
+    }
+    setSearchParams(next)
+  }
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    updateParams({ q: draftQuery.trim() || null, page: '1' })
+  }
+
+  const subcategories = getSubcategories(category)
+
+  const filteredProducts = useMemo(() => {
+    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    return products.filter((item) => {
+      if (category !== 'すべて' && item.category !== category) return false
+      if (subcategory !== 'すべて' && item.subcategory !== subcategory) return false
+      if (terms.length > 0) {
+        const haystack = `${item.title} ${item.category} ${item.subcategory ?? ''} ${item.description} ${item.sellerName}`.toLowerCase()
+        if (!terms.every((term) => haystack.includes(term))) return false
+      }
+      return true
+    }).sort((a, b) => {
+      if (sortBy === 'price-asc') return a.price - b.price
+      if (sortBy === 'price-desc') return b.price - a.price
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    })
+  }, [category, products, query, sortBy, subcategory])
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE))
+  const safePage = Math.min(currentPage, totalPages)
+  const pageProducts = useMemo(
+    () => filteredProducts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filteredProducts, safePage],
+  )
+
+  const toggleFavorite = (id: string) => {
+    setFavorites((current) => {
+      const updated = current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id]
+      localStorage.setItem('nook-favorites', JSON.stringify(updated))
+      return updated
+    })
+  }
+
+  const startConversation = async (item: Product) => {
+    if (!token) {
+      navigate('/login', { state: { from: `/items?${searchParams.toString()}` } })
+      return
+    }
+    if (user?.id === item.sellerId) {
+      navigate(`/messages?productId=${encodeURIComponent(item.id)}&role=seller`)
+      return
+    }
+    setBusy(true)
+    try {
+      const thread = await createConversation(item.id, token)
+      navigate(`/messages?conversationId=${thread.id}`)
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : 'メッセージを開始できませんでした', 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const buyProduct = async (item: Product) => {
+    if (!token) {
+      navigate('/login', { state: { from: `/purchase/${item.id}` } })
+      return
+    }
+    setBusy(true)
+    try {
+      const updated = await purchaseProduct(item.id, token)
+      setProducts((current) => current.map((p) => p.id === updated.id ? updated : p))
+      showToast('購入しました。取引メッセージを送れます')
+    } catch (reason) {
+      showToast(reason instanceof Error ? reason.message : '購入できませんでした', 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const hasActiveFilter = Boolean(query || category !== 'すべて' || subcategory !== 'すべて')
+  const productLoadFailed = !backendReady && Boolean(backendError) && !import.meta.env.DEV
+
+  return (
+    <PageFrame
+      eyebrow="ALL ITEMS"
+      title={query ? `「${query}」の検索結果` : 'すべての商品'}
+      description="キーワードやカテゴリ・サブカテゴリで全商品から絞り込めます。"
+    >
+      <div className="catalog-stack">
+        <section className="page-card catalog-controls" aria-label="商品検索と絞り込み">
+          <form className="catalog-search-form" onSubmit={handleSearchSubmit}>
+            <div className="search-box catalog-search-box">
+              <Icon name="search" size={19} />
+              <input
+                aria-label="キーワードで商品を検索"
+                placeholder="商品名・カテゴリ・説明文で検索（スペース区切り可）"
+                value={draftQuery}
+                onChange={(event) => setDraftQuery(event.target.value)}
+              />
+              {draftQuery && (
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => {
+                    setDraftQuery('')
+                    updateParams({ q: null, page: '1' })
+                  }}
+                >
+                  クリア
+                </button>
+              )}
+            </div>
+            <button type="submit" className="primary-button">検索する</button>
+          </form>
+
+          <div className="catalog-filter-group">
+            <div className="subcategory-bar catalog-category-bar" role="group" aria-label="大カテゴリ">
+              {browseCategoryItems.map(({ value }) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`subcategory-pill ${category === value ? 'selected' : ''}`}
+                  aria-pressed={category === value}
+                  onClick={() => updateParams({ category: value, subcategory: null, page: '1' })}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            {subcategories.length > 0 && (
+              <div className="subcategory-bar" role="group" aria-label={`${category}のサブカテゴリ`}>
+                <button
+                  type="button"
+                  className={`subcategory-pill ${subcategory === 'すべて' ? 'selected' : ''}`}
+                  aria-pressed={subcategory === 'すべて'}
+                  onClick={() => updateParams({ subcategory: null, page: '1' })}
+                >
+                  {category} すべて
+                </button>
+                {subcategories.map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    className={`subcategory-pill ${subcategory === sub ? 'selected' : ''}`}
+                    aria-pressed={subcategory === sub}
+                    onClick={() => updateParams({ subcategory: sub, page: '1' })}
+                  >
+                    {sub}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <div className="items-toolbar catalog-toolbar">
+          <p>
+            {hasActiveFilter ? '条件に一致する商品' : '登録中の商品'}
+            <span>{productLoadFailed ? '—' : `${filteredProducts.length}件`}</span>
+            {hasActiveFilter && (
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => {
+                  setDraftQuery('')
+                  setSearchParams(new URLSearchParams())
+                }}
+              >
+                条件をリセット
+              </button>
+            )}
+          </p>
+          <label className="sort-control">
+            並び替え
+            <select
+              value={sortBy}
+              onChange={(event) => updateParams({ sort: event.target.value, page: '1' })}
+            >
+              <option value="new">新着順</option>
+              <option value="price-asc">価格の低い順</option>
+              <option value="price-desc">価格の高い順</option>
+            </select>
+          </label>
+        </div>
+
+        <BrowseProductGrid
+          products={pageProducts}
+          favorites={favorites}
+          loading={loading}
+          busy={busy}
+          backendReady={backendReady}
+          user={user}
+          loadError={productLoadFailed ? backendError : undefined}
+          onToggleFavorite={toggleFavorite}
+          onStartConversation={(item) => void startConversation(item)}
+          onBuyProduct={(item) => void buyProduct(item)}
+        />
+
+        {totalPages > 1 && (
+          <nav className="catalog-pagination" aria-label="ページネーション">
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={safePage <= 1}
+              onClick={() => {
+                updateParams({ page: String(safePage - 1) })
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
+              ← 前へ
+            </button>
+            <span className="catalog-page-indicator">{safePage} / {totalPages} ページ</span>
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={safePage >= totalPages}
+              onClick={() => {
+                updateParams({ page: String(safePage + 1) })
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
+              次へ →
+            </button>
+          </nav>
+        )}
+      </div>
+    </PageFrame>
+  )
+}
+
+export default ItemsCatalogPage
