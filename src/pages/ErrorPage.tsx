@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
-import PageFrame from '../components/PageFrame'
+import HeaderActions from '../components/HeaderActions'
+import { getSession } from '../utils/session'
+import { ErrorIllustration } from './ErrorIllustrations'
 import './error.css'
 
 export type ErrorCode = 403 | 404 | 500
@@ -9,37 +11,49 @@ type Props = {
   onReset?(): void
 }
 
+const IconHome = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+    <polyline points="9 22 9 12 15 12 15 22" />
+  </svg>
+)
+
+const IconRefresh = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+    <polyline points="21 3 21 9 15 9" />
+  </svg>
+)
+
 const errorContent: Record<ErrorCode, {
-  eyebrow: string
-  statusText: string
   title: string
-  description: string
-  hint: string
+  subtitleLines: [string, string]
 }> = {
   403: {
-    eyebrow: '403 FORBIDDEN',
-    statusText: 'Forbidden',
     title: 'アクセス権限がありません',
-    description: 'このページまたは操作にアクセスする権限がありません。',
-    hint: '別のアカウントでログイン中か、セッションが切れている可能性があります。ログイン状態をご確認のうえお試しください。',
+    subtitleLines: [
+      'このページまたは操作にアクセスする権限がありません。',
+      'ログイン中のアカウントをご確認のうえお試しください。',
+    ],
   },
   404: {
-    eyebrow: '404 NOT FOUND',
-    statusText: 'Not Found',
     title: 'ページが見つかりません',
-    description: 'お探しのページは移動または削除された可能性があります。',
-    hint: 'URLに誤りがないかをご確認いただくか、トップページから商品をお探しください。',
+    subtitleLines: [
+      'お探しのページは存在しないか、',
+      'URLが変更された可能性があります。',
+    ],
   },
   500: {
-    eyebrow: '500 INTERNAL SERVER ERROR',
-    statusText: 'Internal Server Error',
     title: 'サーバーエラーが発生しました',
-    description: '一時的な問題によりページを表示できませんでした。',
-    hint: 'しばらく時間をおいてからページを再読み込みするか、ホームへお戻りください。',
+    subtitleLines: [
+      '一時的な問題によりページを表示できませんでした。',
+      '時間をおいて再読み込みするか、ホームへお戻りください。',
+    ],
   },
 }
 
 const ErrorPage = ({ code, onReset }: Props) => {
+  const session = getSession()
   const content = errorContent[code]
 
   const reload = () => {
@@ -48,32 +62,52 @@ const ErrorPage = ({ code, onReset }: Props) => {
   }
 
   return (
-    <PageFrame eyebrow={content.eyebrow} title={content.title} description={content.description}>
-      <section className="page-card error-page-card" role="alert">
-        <div className={`error-code-badge is-${code}`} aria-hidden="true">
-          <strong>{code}</strong>
-          <span>{content.statusText}</span>
-        </div>
-        <h2>{content.title}</h2>
-        <p>{content.hint}</p>
+    <div className="inner-page">
+      <header className="inner-header">
+        <Link className="brand" to="/browse" onClick={onReset}>
+          <span className="brand-mark" aria-hidden="true">n</span>
+          <span>nook<span className="brand-period">.</span></span>
+        </Link>
+        <HeaderActions user={session?.user ?? null} token={session?.token ?? ''} />
+      </header>
+      <main className="error-page-container" role="alert">
+        <ErrorIllustration code={code} />
+        <h1 className="error-page-title">{content.title}</h1>
+        <p className="error-page-subtitle">
+          {content.subtitleLines[0]}
+          <br />
+          {content.subtitleLines[1]}
+        </p>
         <div className="error-page-actions">
           {code === 500 ? (
-            <button type="button" className="primary-button" onClick={reload}>ページを再読み込み</button>
+            <>
+              <button type="button" className="error-primary-btn is-500" onClick={reload}>
+                <IconRefresh /> ページを再読み込み
+              </button>
+              <Link to="/browse" className="error-secondary-btn" onClick={onReset}>
+                <IconHome /> ホームに戻る
+              </Link>
+            </>
           ) : (
-            <Link className="primary-button" to="/browse" onClick={onReset}>ホームへ戻る</Link>
-          )}
-          {code === 403 && (
-            <Link className="secondary-button" to="/login" onClick={onReset}>ログイン画面へ</Link>
-          )}
-          {code === 404 && (
-            <Link className="secondary-button" to="/browse#items" onClick={onReset}>商品を探す</Link>
-          )}
-          {code === 500 && (
-            <Link className="secondary-button" to="/browse" onClick={onReset}>ホームへ戻る</Link>
+            <>
+              <Link to="/browse" className={`error-primary-btn is-${code}`} onClick={onReset}>
+                <IconHome /> ホームに戻る
+              </Link>
+              {code === 403 && (
+                <Link to="/login" className="error-secondary-btn" onClick={onReset}>
+                  ログイン画面へ
+                </Link>
+              )}
+              {code === 404 && (
+                <Link to="/browse#items" className="error-secondary-btn" onClick={onReset}>
+                  商品を探す
+                </Link>
+              )}
+            </>
           )}
         </div>
-      </section>
-    </PageFrame>
+      </main>
+    </div>
   )
 }
 

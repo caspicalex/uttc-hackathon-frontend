@@ -53,6 +53,9 @@ main { max-width: 1192px; margin: 0 auto; }
 .form-submit:disabled, .ai-generate:disabled { opacity: .65; cursor: wait; }
 .ai-generate { min-height: 38px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid #cbd9c5; border-radius: 3px; color: #537450; background: #f0f4eb; font-size: 10px; font-weight: 600; cursor: pointer; }
 .toast { position: fixed; z-index: 20; right: 24px; bottom: 24px; max-width: min(380px, calc(100vw - 32px)); padding: 13px 17px; border-radius: 4px; color: #fff; background: #314d39; box-shadow: 0 8px 30px #18271d44; font-size: 11px; animation: toast-in .2s ease-out; }
+.global-toast { right: auto; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 30; border-radius: 8px; animation: none; }
+.global-toast.is-warning { background: #9a5923; }
+.global-toast.is-error { background: #a83c32; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 960px) {
   .site-header { padding: 0 25px; gap: 24px; }

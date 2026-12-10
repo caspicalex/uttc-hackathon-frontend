@@ -9,6 +9,10 @@ import type { Product } from '../types'
 import { sampleProducts } from '../data/sampleProducts'
 import { getSession } from '../../../utils/session'
 import { recordProductView } from '../../../utils/productHistory'
+import { isApiError } from '../../../utils/apiClient'
+import { showToast } from '../../../utils/toast'
+import { useApiErrorHandler } from '../../../hooks/useApiErrorHandler'
+import ErrorPage from '../../../pages/ErrorPage'
 import '../products.css'
 
 const ProductPage = () => {
@@ -22,12 +26,15 @@ const ProductPage = () => {
   const [sellerConversations, setSellerConversations] = useState<Conversation[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const { error, setError, fatalError, handleError, clearErrors } = useApiErrorHandler(`/purchase/${id}`, {
+    handleNotFound: true,
+  })
   const [activeImageIndex, setActiveImageIndex] = useState(0)
 
   useEffect(() => {
     let active = true
     setLoading(true)
+    clearErrors()
     setActiveImageIndex(0)
     getProduct(id).then((item) => {
       if (active) {
@@ -36,13 +43,16 @@ const ProductPage = () => {
       }
     }).catch((reason: unknown) => {
       const demoItem = sampleProducts.find((item) => item.id === id)
-      if (active && demoItem) setProduct(demoItem)
-      else if (active) setError(reason instanceof Error ? reason.message : '商品を読み込めませんでした')
+      if (active && demoItem) {
+        setProduct(demoItem)
+      } else if (active) {
+        handleError(reason, '商品を読み込めませんでした')
+      }
     }).finally(() => {
       if (active) setLoading(false)
     })
     return () => { active = false }
-  }, [id, userId])
+  }, [clearErrors, handleError, id, userId])
 
   const isSeller = Boolean(userId && product && userId === product.sellerId)
 
@@ -82,7 +92,14 @@ const ProductPage = () => {
         state: { product: updated },
       })
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '購入できませんでした')
+      if (isApiError(reason) && reason.status === 409) {
+        // Conflict: 購入の競合による売り切れを想定
+        showToast('申し訳ありません、この商品はすでに売り切れました。', 'warning')
+        setError('この商品はすでに売り切れました。')
+        getProduct(id).then((latest) => setProduct(latest)).catch(() => {})
+        return
+      }
+      handleError(reason, '購入できませんでした')
     } finally {
       setBusy(false)
     }
@@ -101,7 +118,7 @@ const ProductPage = () => {
       const thread = await createConversation(product.id, session.token)
       navigate(`/messages?conversationId=${thread.id}`)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : '会話を開始できませんでした')
+      handleError(reason, '会話を開始できませんでした')
     } finally {
       setBusy(false)
     }
@@ -114,6 +131,10 @@ const ProductPage = () => {
       params.set('conversationId', sellerConversations[0].id)
     }
     navigate(`/messages?${params.toString()}`)
+  }
+
+  if (!loading && fatalError) {
+    return <ErrorPage code={fatalError} />
   }
 
   return (

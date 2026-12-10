@@ -144,6 +144,11 @@
 .payment-placeholder .secondary-button { min-height: 36px; font-size: 9px; }
 .notification-option { min-height: 45px; display: flex; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid #eceee8; color: #59665a; font-size: 10px; }
 .notification-option input { width: 16px; height: 16px; accent-color: var(--green); }
+.theme-setting-section { display: grid; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid #eceee8; }
+.theme-toggle-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.theme-toggle-button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 1px solid #dfe4da; border-radius: 6px; color: #5a695b; background: #f8f9f5; font-size: 11px; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.theme-toggle-button svg { width: 17px; height: 17px; }
+.theme-toggle-button.active { border-color: var(--green); color: #fff; background: var(--green); font-weight: 600; }
 .profile-signout { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; padding-top: 15px; border-top: 1px solid #eceee8; color: #899288; font-size: 9px; }
 .profile-signout .secondary-button { min-height: 34px; font-size: 9px; }
 @media (max-width: 680px) {

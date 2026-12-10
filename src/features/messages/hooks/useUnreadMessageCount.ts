@@ -1,55 +1,133 @@
 import { useEffect, useState } from 'react'
 import { getConversations } from '../api/messages'
+import type { Conversation } from '../types'
 import { countUnreadConversations } from '../../../utils/messageReadState'
 
-const refreshIntervalMs = 30_000
+const REFRESH_INTERVAL_MS = 5 * 60 * 1000
 
-type UnreadState = {
+type UnreadSnapshot = {
   userId: string
   unreadCount: number
   hasError: boolean
 }
 
+type SharedStore = {
+  token: string
+  userId: string
+  conversations: Conversation[]
+  snapshot: UnreadSnapshot
+  inFlight: Promise<void> | null
+  lastFetchedAt: number
+  timer: number | null
+  listeners: Set<(snapshot: UnreadSnapshot) => void>
+}
+
+const store: SharedStore = {
+  token: '',
+  userId: '',
+  conversations: [],
+  snapshot: { userId: '', unreadCount: 0, hasError: false },
+  inFlight: null,
+  lastFetchedAt: 0,
+  timer: null,
+  listeners: new Set(),
+}
+
+const emit = () => {
+  for (const listener of store.listeners) {
+    listener(store.snapshot)
+  }
+}
+
+const recomputeFromCache = () => {
+  if (!store.userId) return
+  store.snapshot = {
+    userId: store.userId,
+    unreadCount: countUnreadConversations(store.conversations, store.userId),
+    hasError: false,
+  }
+  emit()
+}
+
+const fetchUnread = async (force = false) => {
+  if (!store.token || !store.userId) return
+  if (!force && Date.now() - store.lastFetchedAt < REFRESH_INTERVAL_MS) return
+  if (store.inFlight) return store.inFlight
+
+  const targetToken = store.token
+  const targetUserId = store.userId
+  store.inFlight = (async () => {
+    try {
+      const conversations = await getConversations(targetToken)
+      if (store.token === targetToken && store.userId === targetUserId) {
+        store.conversations = conversations
+        store.lastFetchedAt = Date.now()
+        store.snapshot = {
+          userId: targetUserId,
+          unreadCount: countUnreadConversations(conversations, targetUserId),
+          hasError: false,
+        }
+        emit()
+      }
+    } catch {
+      if (store.token === targetToken && store.userId === targetUserId) {
+        store.snapshot = { ...store.snapshot, userId: targetUserId, hasError: true }
+        emit()
+      }
+    } finally {
+      store.inFlight = null
+    }
+  })()
+  return store.inFlight
+}
+
+const startSharedPolling = () => {
+  if (store.timer !== null) return
+  store.timer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      void fetchUnread(true)
+    }
+  }, REFRESH_INTERVAL_MS)
+  window.addEventListener('nook:message-read', recomputeFromCache)
+  window.addEventListener('storage', recomputeFromCache)
+}
+
+const stopSharedPolling = () => {
+  if (store.timer !== null) {
+    window.clearInterval(store.timer)
+    store.timer = null
+  }
+  window.removeEventListener('nook:message-read', recomputeFromCache)
+  window.removeEventListener('storage', recomputeFromCache)
+}
+
 const useUnreadMessageCount = (token: string, userId: string) => {
-  const [state, setState] = useState<UnreadState>({ userId: '', unreadCount: 0, hasError: false })
+  const [state, setState] = useState<UnreadSnapshot>(() => (
+    token && store.userId === userId
+      ? store.snapshot
+      : { userId: '', unreadCount: 0, hasError: false }
+  ))
 
   useEffect(() => {
     if (!token || !userId) return
 
-    let active = true
-    let inFlight = false
-    let refreshAgain = false
-    const refresh = async () => {
-      if (inFlight) {
-        refreshAgain = true
-        return
-      }
-      inFlight = true
-      try {
-        const conversations = await getConversations(token)
-        if (active) {
-          setState({ userId, unreadCount: countUnreadConversations(conversations, userId), hasError: false })
-        }
-      } catch {
-        if (active) setState((current) => ({ ...current, userId, hasError: true }))
-      } finally {
-        inFlight = false
-        if (active && refreshAgain) {
-          refreshAgain = false
-          void refresh()
-        }
-      }
+    if (store.token !== token || store.userId !== userId) {
+      store.token = token
+      store.userId = userId
+      store.conversations = []
+      store.lastFetchedAt = 0
+      store.snapshot = { userId, unreadCount: 0, hasError: false }
     }
 
-    void refresh()
-    const timer = window.setInterval(() => void refresh(), refreshIntervalMs)
-    window.addEventListener('nook:message-read', refresh)
-    window.addEventListener('storage', refresh)
+    store.listeners.add(setState)
+    startSharedPolling()
+    void fetchUnread(false)
+
     return () => {
-      active = false
-      window.clearInterval(timer)
-      window.removeEventListener('nook:message-read', refresh)
-      window.removeEventListener('storage', refresh)
+      store.listeners.delete(setState)
+      if (store.listeners.size === 0) {
+        stopSharedPolling()
+      }
     }
   }, [token, userId])
 

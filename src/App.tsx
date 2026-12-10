@@ -2,6 +2,7 @@ import './App.css'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import BottomNav from './components/BottomNav'
 import ErrorBoundary from './components/ErrorBoundary'
+import GlobalToast from './components/GlobalToast'
 import SiteChatbot from './features/chatbot/components/SiteChatbot'
 import AuthPage from './features/auth/pages/AuthPage'
 import BrowsePage from './features/products/pages/BrowsePage'
@@ -38,6 +39,7 @@ const AppRoutes = () => {
       </Routes>
       {showNavigation && <BottomNav />}
       <SiteChatbot />
+      <GlobalToast />
     </>
   )
 }
