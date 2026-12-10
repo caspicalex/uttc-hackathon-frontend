@@ -1,0 +1,3 @@
+@custom-media --bp-tablet (width <= 960px);
+@custom-media --bp-mobile (width <= 680px);
+@custom-media --bp-compact (width <= 560px);

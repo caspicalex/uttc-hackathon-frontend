@@ -15,6 +15,7 @@ export const mapApiProduct = (product: ApiProduct): Product => ({
   description: product.description,
   price: product.price,
   category: product.category,
+  subcategory: product.subcategory ?? '',
   condition: product.quality,
   imageUrl: product.imagePath || product.imagePaths?.[0] || '',
   imageUrls: product.imagePaths?.length ? product.imagePaths : product.imagePath ? [product.imagePath] : [],

@@ -14,7 +14,7 @@ const ListingReviewStep = ({ form }: Props) => (
     <div className="listing-review-copy">
       <span className="section-kicker">LISTING PREVIEW</span>
       <h2>{form.draft.title}</h2>
-      <p>{form.draft.category} · {form.draft.condition}</p>
+      <p>{form.draft.category}{form.draft.subcategory ? ` / ${form.draft.subcategory}` : ''} · {form.draft.condition}</p>
       <strong>¥{Number(form.draft.price).toLocaleString()}</strong>
       <p className="listing-review-description">{form.draft.description}</p>
     </div>

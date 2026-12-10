@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import HeaderActions from '../components/HeaderActions'
+import Icon from '../components/Icon'
 import { getSession } from '../utils/session'
 import { ErrorIllustration } from './ErrorIllustrations'
 import './error.css'
@@ -65,7 +66,7 @@ const ErrorPage = ({ code, onReset }: Props) => {
     <div className="inner-page">
       <header className="inner-header">
         <Link className="brand" to="/browse" onClick={onReset}>
-          <span className="brand-mark" aria-hidden="true">n</span>
+          <span className="brand-mark"><Icon name="leaf" size={21} /></span>
           <span>nook<span className="brand-period">.</span></span>
         </Link>
         <HeaderActions user={session?.user ?? null} token={session?.token ?? ''} />

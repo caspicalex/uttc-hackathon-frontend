@@ -25,6 +25,7 @@ export const useBrowseCatalog = () => {
   const navigate = useNavigate()
   const [products, setProducts] = useState<Product[]>(import.meta.env.DEV ? sampleProducts : [])
   const [category, setCategory] = useState('すべて')
+  const [subcategory, setSubcategory] = useState('すべて')
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useState<string[]>(loadInitialFavorites)
   const [sortBy, setSortBy] = useState('new')
@@ -35,6 +36,7 @@ export const useBrowseCatalog = () => {
     return saved ? JSON.parse(saved) as User : null
   })
   const [token, setToken] = useState(() => sessionStorage.getItem('nook-token') ?? '')
+  const [loading, setLoading] = useState(true)
   const [backendReady, setBackendReady] = useState(false)
   const [backendError, setBackendError] = useState('')
   const [activeProduct, setActiveProduct] = useState<Product | null>(null)
@@ -54,6 +56,8 @@ export const useBrowseCatalog = () => {
       if (!active) return
       setBackendReady(false)
       setBackendError(reason instanceof Error ? reason.message : '商品を読み込めませんでした')
+    }).finally(() => {
+      if (active) setLoading(false)
     })
     return () => { active = false }
   }, [])
@@ -64,14 +68,20 @@ export const useBrowseCatalog = () => {
     return () => window.clearTimeout(timeout)
   }, [toast])
 
+  const selectCategory = (next: string) => {
+    setCategory(next)
+    setSubcategory('すべて')
+  }
+
   const visibleProducts = useMemo(() => products.filter((item) => {
     const matchesCategory = category === 'すべて' || item.category === category
+    const matchesSubcategory = subcategory === 'すべて' || item.subcategory === subcategory
     const needle = query.trim().toLowerCase()
-    const matchesSearch = !needle || `${item.title} ${item.category} ${item.description}`.toLowerCase().includes(needle)
-    return matchesCategory && matchesSearch
+    const matchesSearch = !needle || `${item.title} ${item.category} ${item.subcategory ?? ''} ${item.description}`.toLowerCase().includes(needle)
+    return matchesCategory && matchesSubcategory && matchesSearch
   }).sort((first, second) => sortBy === 'price'
     ? first.price - second.price
-    : new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime()), [category, products, query, sortBy])
+    : new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime()), [category, products, query, sortBy, subcategory])
 
   const productLoadFailed = !backendReady && Boolean(backendError) && !import.meta.env.DEV
 
@@ -130,6 +140,7 @@ export const useBrowseCatalog = () => {
         description: String(form.get('description') ?? ''),
         price: Number(form.get('price')),
         category: String(form.get('category') ?? ''),
+        subcategory: String(form.get('subcategory') ?? ''),
         condition: String(form.get('condition') ?? ''),
         imageUrl: String(form.get('imageUrl') ?? ''),
       }, token)
@@ -243,12 +254,15 @@ export const useBrowseCatalog = () => {
 
   const resetFilters = () => {
     setCategory('すべて')
+    setSubcategory('すべて')
     setQuery('')
   }
 
   return {
     category,
-    setCategory,
+    selectCategory,
+    subcategory,
+    setSubcategory,
     query,
     setQuery,
     favorites,
@@ -260,6 +274,7 @@ export const useBrowseCatalog = () => {
     setAuthMode,
     user,
     token,
+    loading,
     backendReady,
     backendError,
     productLoadFailed,

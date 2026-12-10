@@ -91,14 +91,14 @@ const AvatarUploadDialog = ({ user, token, onClose, onSaved }: Props) => {
   }
 
   return (
-    <div className="avatar-modal-backdrop" onMouseDown={(event) => {
+    <div className="modal-backdrop" onMouseDown={(event) => {
       if (!busy && event.target === event.currentTarget) onClose()
     }}>
-      <section className="avatar-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-dialog-title">
+      <section className="modal avatar-modal" role="dialog" aria-modal="true" aria-labelledby="avatar-dialog-title">
         <button className="modal-close" aria-label="閉じる" onClick={onClose} disabled={busy}>×</button>
         <span className="section-kicker">PROFILE PHOTO</span>
         <h2 id="avatar-dialog-title">プロフィール画像</h2>
-        <p className="avatar-modal-description">画像を選択するか、ここにドラッグ＆ドロップしてください。</p>
+        <p className="modal-description">画像を選択するか、ここにドラッグ＆ドロップしてください。</p>
         <div
           className={`avatar-dropzone${dragging ? ' is-dragging' : ''}`}
           onDragOver={(event) => { event.preventDefault(); setDragging(true) }}

@@ -1,7 +1,8 @@
-import type { FormEvent, MouseEvent } from 'react'
+import { useState, type FormEvent, type MouseEvent } from 'react'
 import Icon from '../../../components/Icon'
 import type { User } from '../../auth/types'
 import type { Conversation } from '../../messages/types'
+import { getSubcategories } from '../data/categories'
 import type { Product } from '../types'
 
 export type BrowseDialogName = 'login' | 'sell' | 'chat'
@@ -41,7 +42,11 @@ const BrowseDialog = ({
   onListingSubmit,
   onGenerateDescription,
   onSendMessage,
-}: Props) => (
+}: Props) => {
+  const [sellCategory, setSellCategory] = useState('')
+  const sellSubcategories = getSubcategories(sellCategory)
+
+  return (
   <div className="modal-backdrop" onMouseDown={(event) => {
     if (event.target === event.currentTarget) onClose()
   }}>
@@ -76,9 +81,20 @@ const BrowseDialog = ({
           <form className="form-stack" onSubmit={(event) => void onListingSubmit(event)}>
             <label>商品名<input name="title" required placeholder="例：お気に入りのマグカップ" /></label>
             <div className="form-columns">
-              <label>カテゴリ<select name="category" required defaultValue=""><option value="" disabled>選択してください</option>{categories.slice(1).map((value) => <option key={value}>{value}</option>)}</select></label>
-              <label>商品の状態<select name="condition" defaultValue="目立った傷や汚れなし"><option>新品、未使用</option><option>未使用に近い</option><option>目立った傷や汚れなし</option><option>やや傷や汚れあり</option></select></label>
+              <label>カテゴリ
+                <select name="category" required value={sellCategory} onChange={(event) => setSellCategory(event.target.value)}>
+                  <option value="" disabled>選択してください</option>
+                  {categories.map((value) => <option key={value}>{value}</option>)}
+                </select>
+              </label>
+              <label>サブカテゴリ
+                <select name="subcategory" key={sellCategory} required disabled={sellSubcategories.length === 0} defaultValue="">
+                  <option value="" disabled>{sellSubcategories.length ? '選択してください' : '先にカテゴリを選択'}</option>
+                  {sellSubcategories.map((value) => <option key={value}>{value}</option>)}
+                </select>
+              </label>
             </div>
+            <label>商品の状態<select name="condition" defaultValue="目立った傷や汚れなし"><option>新品、未使用</option><option>未使用に近い</option><option>目立った傷や汚れなし</option><option>やや傷や汚れあり</option></select></label>
             <label>価格（円）<input name="price" type="number" min="1" required placeholder="3000" /></label>
             <label>写真URL <input name="imageUrl" type="url" placeholder="https://..." /></label>
             <label>商品説明<textarea name="description" rows={3} required placeholder="商品の魅力や状態を教えてください" /></label>
@@ -111,6 +127,7 @@ const BrowseDialog = ({
       )}
     </section>
   </div>
-)
+  )
+}
 
 export default BrowseDialog

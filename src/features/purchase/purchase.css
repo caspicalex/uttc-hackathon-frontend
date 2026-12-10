@@ -1,2 +1,2 @@
-.purchase-complete { display: grid; gap: var(--space-3); color: var(--color-primary); font-size: var(--text-sm); }
+.purchase-complete { display: grid; gap: var(--space-3); color: var(--color-primary); font-size: var(--text-base); }
 .purchase-complete button { justify-content: center; border: 0; cursor: pointer; }

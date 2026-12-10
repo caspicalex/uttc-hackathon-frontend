@@ -165,7 +165,11 @@ const ProductPage = () => {
             )}
           </div>
           <div className="detail-copy">
-            <div className="detail-tags"><span>{product.category}</span><span>{product.condition}</span></div>
+            <div className="detail-tags">
+              <span>{product.category}</span>
+              {product.subcategory && <span>{product.subcategory}</span>}
+              <span>{product.condition}</span>
+            </div>
             <h2>{product.title}</h2>
             <p className="detail-seller">出品者 <strong>{product.sellerName}</strong></p>
             <p className="detail-description">{product.description}</p>

@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap');
-
 :root {
   font-family: 'DM Sans', 'Noto Sans JP', sans-serif;
   font-synthesis: none;
@@ -9,103 +7,127 @@
   font-optical-sizing: auto;
   font-weight: 400;
 
-  /* Color tokens (Light) */
-  --color-bg: #f5f6f0;
-  --color-surface: #ffffff;
-  --color-surface-elevated: #fffefa;
-  --color-surface-subtle: #eff2eb;
-  --color-surface-hover: #ebf1e7;
-  --color-border: #d4dbd0;
-  --color-border-strong: #bfc9bb;
-  --color-text: #23322a;
-  --color-text-secondary: #4e5d50;
-  --color-text-muted: #687569;
+  /* Color tokens (Light: green-tinted neutrals, no pure #000/#fff) */
+  --color-bg: #f3f5ef;
+  --color-surface: #fcfcfa;
+  --color-surface-elevated: #f9faf6;
+  --color-surface-subtle: #ecefe7;
+  --color-surface-hover: #e6ede2;
+  --color-border: #d2dad0;
+  --color-border-strong: #bcc7b9;
+  --color-text: #223028;
+  --color-text-secondary: #4a594c;
+  --color-text-muted: #647165;
   --color-primary: #2f6048;
   --color-primary-hover: #244a37;
   --color-primary-soft: #dfece3;
   --color-primary-soft-border: #bfd6c6;
-  --color-primary-soft-text: #3f6d53;
-  --color-accent: #e58254;
+  --color-primary-soft-text: #3b674e;
+  --color-on-primary: #f7faf7;
+  --color-accent: #e07d50;
   --color-danger: #b84438;
-  --color-danger-soft: #fdeeed;
-  --color-warning: #b06526;
-  --color-warning-soft: #faf2e6;
+  --color-danger-soft: #f9eae8;
+  --color-warning: #ad6224;
+  --color-warning-soft: #f8efe2;
+  --color-focus: #d59a50;
+  --color-favorite: #c66556;
+  --color-backdrop: rgba(20, 30, 23, 0.58);
+  --color-scrim: rgba(29, 40, 44, 0.48);
+  --color-scrim-strong: rgba(30, 42, 34, 0.8);
+  --color-hero-ring: rgba(47, 96, 72, 0.1);
+  --color-cat-fashion: #b0735e;
+  --color-cat-fashion-bg: #f6ede6;
+  --color-cat-interior: #6c8063;
+  --color-cat-interior-bg: #ecf0e6;
+  --color-cat-camera: #59797b;
+  --color-cat-camera-bg: #e7f0ee;
+  --color-cat-kitchen: #b38852;
+  --color-cat-kitchen-bg: #f5efe3;
+  --color-avatar-1: #36452f;
+  --color-avatar-1-bg: #cad3bd;
+  --color-avatar-2: #6e4835;
+  --color-avatar-2-bg: #e5c4ad;
+  --color-avatar-3: #38554b;
+  --color-avatar-3-bg: #c5d8d1;
 
-  /* Spacing scale (4px multiples) */
+  /* Spacing scale (7 steps, 4px multiples) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
 
-  /* Border radius scale */
+  /* Border radius scale (4 steps) */
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-pill: 9999px;
 
-  /* Typography scale */
-  --text-xs: 11px;
-  --text-sm: 12px;
+  /* Typography scale (5 steps) */
+  --text-xs: 12px;
   --text-base: 14px;
-  --text-lg: 16px;
-  --text-xl: 20px;
-  --text-2xl: 28px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-display: 36px;
 
-  /* Elevation */
-  --shadow-sm: 0 2px 8px rgba(34, 50, 38, 0.06);
-  --shadow-md: 0 6px 20px rgba(34, 50, 38, 0.09);
-  --shadow-lg: 0 18px 48px rgba(24, 39, 29, 0.18);
-
-  /* Semantic aliases */
-  --ink: var(--color-text);
-  --muted: var(--color-text-muted);
-  --green: var(--color-primary);
-  --green-dark: var(--color-primary-hover);
-  --green-soft: var(--color-primary-soft);
-  --green-soft-border: var(--color-primary-soft-border);
-  --green-soft-ink: var(--color-primary-soft-text);
-  --green-pale: var(--color-surface-subtle);
-  --orange: var(--color-accent);
-  --line: var(--color-border);
-  --paper: var(--color-surface-elevated);
+  /* Elevation (reserved for floating layers only) */
+  --shadow-float: 0 8px 24px rgba(28, 42, 32, 0.1);
+  --shadow-modal: 0 18px 44px rgba(22, 34, 26, 0.18);
 
   color: var(--color-text);
-  background: var(--color-surface-elevated);
+  background: var(--color-bg);
 }
 
-/* Dark theme overrides (token-driven) */
+/* Dark theme overrides */
 :root[data-theme='dark'] {
   color-scheme: dark;
 
   --color-bg: #141a16;
-  --color-surface: #1c241f;
+  --color-surface: #1b231e;
   --color-surface-elevated: #18201b;
   --color-surface-subtle: #222c26;
   --color-surface-hover: #26352c;
   --color-border: #2c3830;
   --color-border-strong: #3a4a40;
-  --color-text: #e6ede5;
-  --color-text-secondary: #c5d1c6;
-  --color-text-muted: #98a899;
+  --color-text: #e4ebe3;
+  --color-text-secondary: #c1cec2;
+  --color-text-muted: #94a495;
   --color-primary: #4e926c;
   --color-primary-hover: #3d7a58;
   --color-primary-soft: #24392d;
   --color-primary-soft-border: #365744;
   --color-primary-soft-text: #8ec9a6;
+  --color-on-primary: #f5faf6;
   --color-accent: #eb9369;
   --color-danger: #d96b60;
   --color-danger-soft: #36201e;
   --color-warning: #d89658;
   --color-warning-soft: #332719;
+  --color-focus: #e4ad66;
+  --color-favorite: #e07c6d;
+  --color-backdrop: rgba(8, 13, 10, 0.72);
+  --color-scrim: rgba(10, 16, 14, 0.62);
+  --color-scrim-strong: rgba(10, 16, 14, 0.85);
+  --color-hero-ring: rgba(142, 201, 166, 0.12);
+  --color-cat-fashion: #dda28f;
+  --color-cat-fashion-bg: #322420;
+  --color-cat-interior: #a5bc9a;
+  --color-cat-interior-bg: #232d22;
+  --color-cat-camera: #93b8ba;
+  --color-cat-camera-bg: #1e2c2d;
+  --color-cat-kitchen: #d8b482;
+  --color-cat-kitchen-bg: #30281d;
+  --color-avatar-1: #d9e4cc;
+  --color-avatar-1-bg: #31402b;
+  --color-avatar-2: #f0d3be;
+  --color-avatar-2-bg: #4a3124;
+  --color-avatar-3: #cfe3dc;
+  --color-avatar-3-bg: #263d35;
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.5);
+  --shadow-float: 0 8px 24px rgba(8, 13, 10, 0.38);
+  --shadow-modal: 0 18px 44px rgba(8, 13, 10, 0.55);
 }
 
 * { box-sizing: border-box; }
@@ -118,6 +140,8 @@ body {
   min-height: 100vh;
   color: var(--color-text);
   background: var(--color-bg);
+  font-size: var(--text-base);
+  line-height: 1.7;
 }
 
 button, input, select, textarea { font: inherit; }
@@ -130,7 +154,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #d59a50;
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
 

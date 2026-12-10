@@ -42,7 +42,9 @@ const BrowsePage = () => {
         <BrowseHero />
         <BrowseCategorySection
           selectedCategory={catalog.category}
-          onSelectCategory={catalog.setCategory}
+          selectedSubcategory={catalog.subcategory}
+          onSelectCategory={catalog.selectCategory}
+          onSelectSubcategory={catalog.setSubcategory}
         />
 
         <section className="items-section" id="items">
@@ -57,6 +59,7 @@ const BrowsePage = () => {
           <BrowseProductGrid
             products={catalog.visibleProducts}
             favorites={catalog.favorites}
+            loading={catalog.loading}
             busy={catalog.busy}
             backendReady={catalog.backendReady}
             user={catalog.user}

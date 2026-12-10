@@ -1,7 +1,7 @@
 import ImagePicker from './ImagePicker'
 import PriceHistogram from './PriceHistogram'
 import type { SellFormState } from '../hooks/useSellForm'
-import { productCategories } from '../../products/data/categories'
+import { getSubcategories, productCategories } from '../../products/data/categories'
 import { uiIcons } from '../../../components/icons'
 
 const conditions = ['新品、未使用', '未使用に近い', '目立った傷や汚れなし', 'やや傷や汚れあり']
@@ -12,13 +12,17 @@ type Props = {
   onToggleAssistant(): void
 }
 
-const ListingFormStep = ({ form, assistantOpen, onToggleAssistant }: Props) => (
+const ListingFormStep = ({ form, assistantOpen, onToggleAssistant }: Props) => {
+  const subcategories = getSubcategories(form.draft.category)
+
+  return (
   <>
     <label>商品名<input value={form.draft.title} onChange={(event) => form.updateDraft('title', event.target.value)} required maxLength={100} placeholder="例：お気に入りのマグカップ" /></label>
     <div className="standalone-columns">
       <label>カテゴリ<select value={form.draft.category} onChange={(event) => form.updateDraft('category', event.target.value)} required><option value="" disabled>選択してください</option>{productCategories.map((value) => <option key={value}>{value}</option>)}</select></label>
-      <label>商品の状態<select value={form.draft.condition} onChange={(event) => form.updateDraft('condition', event.target.value)}>{conditions.map((value) => <option key={value}>{value}</option>)}</select></label>
+      <label>サブカテゴリ<select value={form.draft.subcategory} onChange={(event) => form.updateDraft('subcategory', event.target.value)} required disabled={subcategories.length === 0}><option value="" disabled>{subcategories.length ? '選択してください' : '先にカテゴリを選択'}</option>{subcategories.map((value) => <option key={value}>{value}</option>)}</select></label>
     </div>
+    <label>商品の状態<select value={form.draft.condition} onChange={(event) => form.updateDraft('condition', event.target.value)}>{conditions.map((value) => <option key={value}>{value}</option>)}</select></label>
     {form.draft.category && <PriceHistogram histogram={form.histogram} loading={form.histogramLoading} error={form.histogramError} />}
     <label>価格（円）<input type="number" min="1" max="10000000" value={form.draft.price} onChange={(event) => form.updateDraft('price', event.target.value)} required placeholder="3000" /></label>
     <ImagePicker
@@ -63,6 +67,7 @@ const ListingFormStep = ({ form, assistantOpen, onToggleAssistant }: Props) => (
       </button>
     </div>
   </>
-)
+  )
+}
 
 export default ListingFormStep

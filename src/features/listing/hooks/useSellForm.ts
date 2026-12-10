@@ -15,6 +15,7 @@ import { getSession } from '../../../utils/session'
 export type ListingDraft = {
   title: string
   category: string
+  subcategory: string
   condition: string
   description: string
   price: string
@@ -23,6 +24,7 @@ export type ListingDraft = {
 const initialDraft: ListingDraft = {
   title: '',
   category: '',
+  subcategory: '',
   condition: '目立った傷や汚れなし',
   description: '',
   price: '',
@@ -62,7 +64,7 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
     let active = true
     setHistogramLoading(true)
     setHistogramError('')
-    getPriceHistogram(draft.category).then((result) => {
+    getPriceHistogram(draft.category, draft.subcategory).then((result) => {
       if (active) setHistogram(result)
     }).catch((reason: unknown) => {
       if (active) setHistogramError(reason instanceof Error ? reason.message : '価格データを読み込めませんでした')
@@ -70,10 +72,12 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
       if (active) setHistogramLoading(false)
     })
     return () => { active = false }
-  }, [draft.category])
+  }, [draft.category, draft.subcategory])
 
   const updateDraft = (field: keyof ListingDraft, value: string) => {
-    setDraft((current) => ({ ...current, [field]: value }))
+    setDraft((current) => field === 'category'
+      ? { ...current, category: value, subcategory: '' }
+      : { ...current, [field]: value })
   }
 
   const generateProductDescription = async () => {
@@ -154,6 +158,7 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
         title: draft.title,
         description: draft.description,
         category: draft.category,
+        subcategory: draft.subcategory,
         condition: draft.condition,
         price: Number(draft.price),
         imageUrls: [...uploadedPaths, ...imageUrls],

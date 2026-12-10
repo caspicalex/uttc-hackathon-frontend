@@ -10,6 +10,7 @@ export const createProduct = async (input: Partial<Product>, token: string) =>
       description: input.description,
       price: input.price,
       category: input.category,
+      subcategory: input.subcategory ?? '',
       quality: input.condition,
       imagePath: input.imageUrls?.[0] ?? input.imageUrl,
       imagePaths: input.imageUrls,
@@ -37,14 +38,19 @@ export const generateDescription = (input: {
 
 export type PriceHistogram = {
   category: string
+  subcategory?: string
+  fallbackToCategory?: boolean
   sampleSize: number
   minPrice: number
   maxPrice: number
   buckets: { minPrice: number; maxPrice: number; count: number }[]
 }
 
-export const getPriceHistogram = (category: string) =>
-  apiRequest<PriceHistogram>(`/api/products/price-histogram?category=${encodeURIComponent(category)}`)
+export const getPriceHistogram = (category: string, subcategory?: string) => {
+  const params = new URLSearchParams({ category })
+  if (subcategory) params.set('subcategory', subcategory)
+  return apiRequest<PriceHistogram>(`/api/products/price-histogram?${params.toString()}`)
+}
 
 export type ProductModerationResult = {
   is_appropriate: boolean
