@@ -5,6 +5,8 @@ import { createConversation } from '../../messages/api/messages'
 import type { Product } from '../../products/types'
 import { clearSession, getFavorites } from '../../../utils/session'
 import { getProductHistory, type ProductHistoryEntry } from '../../../utils/productHistory'
+import { isApiError } from '../../../utils/apiClient'
+import { showToast } from '../../../utils/toast'
 import { useApiErrorHandler } from '../../../hooks/useApiErrorHandler'
 
 export const useProfileData = (token: string, userId: string) => {
@@ -96,11 +98,21 @@ export const useProfileData = (token: string, userId: string) => {
       const thread = await createConversation(productId, token)
       navigate(`/messages?conversationId=${encodeURIComponent(thread.id)}`)
     } catch (reason) {
+      if (isApiError(reason) && reason.status === 404) {
+        setHistory((current) => {
+          const next = current.filter((entry) => entry.id !== productId)
+          localStorage.setItem(`nook-history:${userId}`, JSON.stringify(next))
+          return next
+        })
+        showToast('この商品はすでに削除または出品終了しています。', 'warning')
+        navigate('/404')
+        return
+      }
       handleError(reason, 'メッセージを開けませんでした')
     } finally {
       setMessageBusyId('')
     }
-  }, [handleError, navigate, setError, token])
+  }, [handleError, navigate, setError, token, userId])
 
   const clearHistory = useCallback(() => {
     localStorage.removeItem(`nook-history:${userId}`)

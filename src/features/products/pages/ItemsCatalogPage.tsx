@@ -4,7 +4,7 @@ import Icon from '../../../components/Icon'
 import PageFrame from '../../../components/PageFrame'
 import { createConversation } from '../../messages/api/messages'
 import { purchaseProduct } from '../../purchase/api/purchase'
-import { getProducts } from '../api/products'
+import { getProducts, searchProductsWithAI, type AISearchIntent } from '../api/products'
 import BrowseProductGrid from '../components/BrowseProductGrid'
 import { browseCategoryItems, getSubcategories } from '../data/categories'
 import { sampleProducts } from '../data/sampleProducts'
@@ -24,6 +24,45 @@ const loadFavorites = (): string[] => {
   }
 }
 
+const scoreProduct = (item: Product, rawQuery: string, intent: AISearchIntent | null): number => {
+  const titleLower = item.title.toLowerCase()
+  const descLower = item.description.toLowerCase()
+  const catLower = `${item.category} ${item.subcategory ?? ''}`.toLowerCase()
+  const fullLower = `${titleLower} ${catLower} ${descLower} ${item.sellerName.toLowerCase()}`
+  const terms = rawQuery.trim().toLowerCase().split(/\s+/).filter(Boolean)
+
+  if (intent) {
+    if (intent.minPrice != null && item.price < intent.minPrice) return 0
+    if (intent.maxPrice != null && item.price > intent.maxPrice) return 0
+  }
+
+  let score = 0
+  if (terms.length > 0 && terms.every((term) => fullLower.includes(term))) {
+    score += 100
+  }
+  for (const term of terms) {
+    if (titleLower.includes(term)) score += 60
+    else if (descLower.includes(term)) score += 25
+  }
+
+  if (intent) {
+    if (item.subcategory && intent.subcategories.includes(item.subcategory)) {
+      score += 55
+    }
+    if (intent.categories.includes(item.category)) {
+      score += 30
+    }
+    for (const kw of intent.keywords) {
+      const k = kw.toLowerCase()
+      if (titleLower.includes(k)) score += 28
+      else if (catLower.includes(k)) score += 16
+      else if (descLower.includes(k)) score += 12
+    }
+  }
+
+  return score
+}
+
 const ItemsCatalogPage = () => {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -34,7 +73,7 @@ const ItemsCatalogPage = () => {
   const query = searchParams.get('q') ?? ''
   const category = searchParams.get('category') || 'すべて'
   const subcategory = searchParams.get('subcategory') || 'すべて'
-  const sortBy = searchParams.get('sort') || 'new'
+  const sortBy = searchParams.get('sort') || (query ? 'relevance' : 'new')
   const rawPage = Number(searchParams.get('page') || '1')
   const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1
 
@@ -45,6 +84,8 @@ const ItemsCatalogPage = () => {
   const [busy, setBusy] = useState(false)
   const [backendReady, setBackendReady] = useState(false)
   const [backendError, setBackendError] = useState('')
+  const [aiIntent, setAiIntent] = useState<AISearchIntent | null>(null)
+  const [aiSearching, setAiSearching] = useState(false)
 
   useEffect(() => {
     setDraftQuery(query)
@@ -67,10 +108,32 @@ const ItemsCatalogPage = () => {
     return () => { active = false }
   }, [])
 
+  useEffect(() => {
+    const trimmed = query.trim()
+    if (!trimmed) {
+      setAiIntent(null)
+      setAiSearching(false)
+      return
+    }
+    let active = true
+    setAiSearching(true)
+    searchProductsWithAI(trimmed)
+      .then((intent) => {
+        if (active) setAiIntent(intent)
+      })
+      .catch(() => {
+        if (active) setAiIntent(null)
+      })
+      .finally(() => {
+        if (active) setAiSearching(false)
+      })
+    return () => { active = false }
+  }, [query])
+
   const updateParams = (updates: Record<string, string | null>) => {
     const next = new URLSearchParams(searchParams)
     for (const [key, value] of Object.entries(updates)) {
-      if (!value || value === 'すべて' || (key === 'page' && value === '1') || (key === 'sort' && value === 'new')) {
+      if (!value || value === 'すべて' || (key === 'page' && value === '1')) {
         next.delete(key)
       } else {
         next.set(key, value)
@@ -81,27 +144,40 @@ const ItemsCatalogPage = () => {
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    updateParams({ q: draftQuery.trim() || null, page: '1' })
+    const nextQ = draftQuery.trim()
+    updateParams({ q: nextQ || null, sort: nextQ ? 'relevance' : null, page: '1' })
   }
 
   const subcategories = getSubcategories(category)
 
   const filteredProducts = useMemo(() => {
-    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
-    return products.filter((item) => {
-      if (category !== 'すべて' && item.category !== category) return false
-      if (subcategory !== 'すべて' && item.subcategory !== subcategory) return false
-      if (terms.length > 0) {
-        const haystack = `${item.title} ${item.category} ${item.subcategory ?? ''} ${item.description} ${item.sellerName}`.toLowerCase()
-        if (!terms.every((term) => haystack.includes(term))) return false
+    const hasQuery = Boolean(query.trim())
+    const scored: { item: Product; score: number }[] = []
+
+    for (const item of products) {
+      if (category !== 'すべて' && item.category !== category) continue
+      if (subcategory !== 'すべて' && item.subcategory !== subcategory) continue
+      if (!hasQuery) {
+        scored.push({ item, score: 1 })
+        continue
       }
-      return true
-    }).sort((a, b) => {
-      if (sortBy === 'price-asc') return a.price - b.price
-      if (sortBy === 'price-desc') return b.price - a.price
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      const score = scoreProduct(item, query, aiIntent)
+      if (score > 0) {
+        scored.push({ item, score })
+      }
+    }
+
+    scored.sort((a, b) => {
+      if (sortBy === 'relevance' && hasQuery) {
+        if (b.score !== a.score) return b.score - a.score
+      }
+      if (sortBy === 'price-asc') return a.item.price - b.item.price
+      if (sortBy === 'price-desc') return b.item.price - a.item.price
+      return new Date(b.item.createdAt).getTime() - new Date(a.item.createdAt).getTime()
     })
-  }, [category, products, query, sortBy, subcategory])
+
+    return scored.map((entry) => entry.item)
+  }, [aiIntent, category, products, query, sortBy, subcategory])
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
@@ -162,9 +238,9 @@ const ItemsCatalogPage = () => {
 
   return (
     <PageFrame
-      eyebrow="ALL ITEMS"
+      eyebrow="AI SEARCH & CATALOG"
       title={query ? `「${query}」の検索結果` : 'すべての商品'}
-      description="キーワードやカテゴリ・サブカテゴリで全商品から絞り込めます。"
+      description="「服」「3000円以下のプレゼント」のような自然な言葉でも、AIが意図を理解して関連度の高い順に表示します。"
     >
       <div className="catalog-stack">
         <section className="page-card catalog-controls" aria-label="商品検索と絞り込み">
@@ -172,8 +248,8 @@ const ItemsCatalogPage = () => {
             <div className="search-box catalog-search-box">
               <Icon name="search" size={19} />
               <input
-                aria-label="キーワードで商品を検索"
-                placeholder="商品名・カテゴリ・説明文で検索（スペース区切り可）"
+                aria-label="キーワードや自然な言葉で商品を検索"
+                placeholder="例：服 / 3000円以下のプレゼント / キャンプ用品"
                 value={draftQuery}
                 onChange={(event) => setDraftQuery(event.target.value)}
               />
@@ -183,15 +259,37 @@ const ItemsCatalogPage = () => {
                   className="text-button"
                   onClick={() => {
                     setDraftQuery('')
-                    updateParams({ q: null, page: '1' })
+                    updateParams({ q: null, sort: null, page: '1' })
                   }}
                 >
                   クリア
                 </button>
               )}
             </div>
-            <button type="submit" className="primary-button">検索する</button>
+            <button type="submit" className="primary-button">AI検索</button>
           </form>
+
+          {query.trim() && (aiSearching || aiIntent) && (
+            <div className="ai-search-banner" role="status">
+              <span className="ai-search-badge">✦ AI検索</span>
+              {aiSearching ? (
+                <p>「{query}」の意図と関連キーワードを解析しています…</p>
+              ) : aiIntent && (
+                <div className="ai-search-summary">
+                  <p>{aiIntent.summary}</p>
+                  {(aiIntent.categories.length > 0 || aiIntent.keywords.length > 0) && (
+                    <div className="ai-search-tags">
+                      {aiIntent.categories.map((c) => <span key={`cat-${c}`}>{c}</span>)}
+                      {aiIntent.subcategories.map((s) => <span key={`sub-${s}`}>{s}</span>)}
+                      {aiIntent.maxPrice != null && <span>¥{aiIntent.maxPrice.toLocaleString()}以下</span>}
+                      {aiIntent.minPrice != null && <span>¥{aiIntent.minPrice.toLocaleString()}以上</span>}
+                      {aiIntent.keywords.slice(0, 6).map((k) => <span key={`kw-${k}`}>#{k}</span>)}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="catalog-filter-group">
             <div className="subcategory-bar catalog-category-bar" role="group" aria-label="大カテゴリ">
@@ -256,6 +354,7 @@ const ItemsCatalogPage = () => {
               value={sortBy}
               onChange={(event) => updateParams({ sort: event.target.value, page: '1' })}
             >
+              {query.trim() && <option value="relevance">AIおすすめ順</option>}
               <option value="new">新着順</option>
               <option value="price-asc">価格の低い順</option>
               <option value="price-desc">価格の高い順</option>

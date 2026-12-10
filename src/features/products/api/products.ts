@@ -55,3 +55,18 @@ export const createProductComment = (productId: string, content: string, token: 
     method: 'POST',
     body: JSON.stringify({ content }),
   }, token)
+
+export type AISearchIntent = {
+  categories: string[]
+  subcategories: string[]
+  keywords: string[]
+  minPrice?: number | null
+  maxPrice?: number | null
+  summary: string
+}
+
+export const searchProductsWithAI = (query: string) =>
+  apiRequest<AISearchIntent>('/api/ai/search', {
+    method: 'POST',
+    body: JSON.stringify({ query }),
+  })

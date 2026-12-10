@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { isApiError } from '../utils/apiClient'
+import { showToast } from '../utils/toast'
 import type { ErrorCode } from '../pages/ErrorPage'
 
 type Options = {
@@ -32,7 +33,9 @@ export const useApiErrorHandler = (fromPath: string, options: Options = {}) => {
         return
       }
     }
-    setError(reason instanceof Error ? reason.message : fallbackMessage)
+    const message = reason instanceof Error ? reason.message : fallbackMessage
+    setError(message)
+    showToast(message, 'error')
   }, [fromPath, handleNotFound, navigate])
 
   const clearErrors = useCallback(() => {
