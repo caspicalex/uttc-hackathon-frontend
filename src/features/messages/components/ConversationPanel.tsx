@@ -102,49 +102,67 @@ const ConversationPanel = ({
                     <span>{message.senderName}</span>
                     <div className="chat-message-row">
                       <p className="chat-bubble-body">{message.text}</p>
-                      <div className="chat-reaction-anchor">
-                        <button
-                          type="button"
-                          className={`chat-react-trigger${pickerOpen ? ' is-open' : ''}`}
-                          aria-label="リアクションを追加"
-                          aria-expanded={pickerOpen}
-                          title="リアクション"
-                          onClick={() => setOpenPickerId((current) => current === message.id ? null : message.id)}
-                        >
-                          ☺
-                        </button>
-                        {pickerOpen && (
-                          <div className="chat-reaction-picker" role="menu" aria-label="リアクションを選択">
-                            {REACTION_EMOJIS.map((emoji) => (
-                              <button
-                                key={emoji}
-                                type="button"
-                                role="menuitem"
-                                className={myReaction === emoji ? 'selected' : ''}
-                                aria-label={`${emoji}でリアクション`}
-                                onClick={() => handleSelectReaction(message.id, emoji)}
-                              >
-                                {emoji}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                      {!isMine && (
+                        <div className="chat-reaction-anchor">
+                          <button
+                            type="button"
+                            className={`chat-react-trigger${pickerOpen ? ' is-open' : ''}`}
+                            aria-label="リアクションを追加"
+                            aria-expanded={pickerOpen}
+                            title="リアクション"
+                            onClick={() => setOpenPickerId((current) => current === message.id ? null : message.id)}
+                          >
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                              <circle cx="12" cy="12" r="9" />
+                              <path d="M8.5 14.5s1.3 1.8 3.5 1.8 3.5-1.8 3.5-1.8" />
+                              <circle cx="9.2" cy="10" r="0.8" fill="currentColor" stroke="none" />
+                              <circle cx="14.8" cy="10" r="0.8" fill="currentColor" stroke="none" />
+                            </svg>
+                          </button>
+                          {pickerOpen && (
+                            <div className="chat-reaction-picker" role="menu" aria-label="リアクションを選択">
+                              {REACTION_EMOJIS.map((emoji) => (
+                                <button
+                                  key={emoji}
+                                  type="button"
+                                  role="menuitem"
+                                  className={myReaction === emoji ? 'selected' : ''}
+                                  aria-label={`${emoji}でリアクション`}
+                                  onClick={() => handleSelectReaction(message.id, emoji)}
+                                >
+                                  {emoji}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                     {grouped.length > 0 && (
                       <div className="chat-reactions" aria-label="リアクション一覧">
                         {grouped.map(({ emoji, count, reactedByMe }) => (
-                          <button
-                            key={emoji}
-                            type="button"
-                            className={`chat-reaction-pill${reactedByMe ? ' is-mine' : ''}`}
-                            aria-pressed={reactedByMe}
-                            title={reactedByMe ? 'タップしてリアクションを取り消す' : `${emoji}でリアクション`}
-                            onClick={() => handleSelectReaction(message.id, emoji)}
-                          >
-                            <span>{emoji}</span>
-                            {count > 1 && <b>{count}</b>}
-                          </button>
+                          isMine ? (
+                            <span
+                              key={emoji}
+                              className="chat-reaction-pill is-readonly"
+                              aria-label={`${emoji}のリアクション`}
+                            >
+                              <span>{emoji}</span>
+                              {count > 1 && <b>{count}</b>}
+                            </span>
+                          ) : (
+                            <button
+                              key={emoji}
+                              type="button"
+                              className={`chat-reaction-pill${reactedByMe ? ' is-mine' : ''}`}
+                              aria-pressed={reactedByMe}
+                              title={reactedByMe ? 'タップしてリアクションを取り消す' : `${emoji}でリアクション`}
+                              onClick={() => handleSelectReaction(message.id, emoji)}
+                            >
+                              <span>{emoji}</span>
+                              {count > 1 && <b>{count}</b>}
+                            </button>
+                          )
                         ))}
                       </div>
                     )}

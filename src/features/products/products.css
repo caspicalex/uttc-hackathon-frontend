@@ -114,7 +114,7 @@
 .ai-copy p { max-width: 44em; margin: 0; color: var(--color-text-secondary); font-size: var(--text-base); }
 .ai-banner-button { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--space-3); margin-left: auto; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-primary-soft-border); border-radius: var(--radius-md); color: var(--color-primary-soft-text); background: var(--color-surface); font-size: var(--text-base); font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
 .ai-banner-button:hover { border-color: var(--color-primary); background: var(--color-surface-hover); color: var(--color-text); }
-.ai-banner-decoration { position: absolute; right: 220px; top: -40px; color: var(--color-primary-soft-border); font-size: 160px; opacity: .45; }
+.ai-banner-decoration { position: absolute; right: 200px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; color: var(--color-primary-soft-border); opacity: .45; pointer-events: none; }
 .promise-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); margin: 0 0 var(--space-7); }
 .promise-row > div { display: flex; align-items: center; gap: var(--space-3); }
 .promise-icon { width: 40px; height: 40px; flex: 0 0 auto; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--color-surface-subtle); color: var(--color-primary); font-size: var(--text-lg); }
@@ -204,7 +204,7 @@
 
 .detail-comments-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
 .detail-comments-note { color: var(--color-text-muted); font-size: var(--text-xs); }
-.detail-comments-empty { max-width: 44em; margin: 0; padding: var(--space-4); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); font-size: var(--text-base); line-height: 1.7; }
+.detail-comments-empty { margin: 0; padding: var(--space-4); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-muted); font-size: var(--text-base); line-height: 1.7; }
 .detail-comment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
 .detail-comment-item { display: flex; align-items: flex-start; gap: var(--space-3); }
 .detail-comment-avatar-link { flex: 0 0 auto; }
@@ -215,7 +215,7 @@
 .detail-comment-author a { color: var(--color-text); font-weight: 600; font-size: var(--text-base); }
 .detail-comment-author a:hover { color: var(--color-primary); text-decoration: underline; }
 .detail-comment-seller-badge { padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--color-primary-soft); color: var(--color-primary-soft-text); font-size: var(--text-xs); font-weight: 600; line-height: 1; }
-.detail-comment-bubble { max-width: 44em; margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-subtle); color: var(--color-text); font-size: var(--text-base); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail-comment-bubble { margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-subtle); color: var(--color-text); font-size: var(--text-base); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .detail-comment-form { display: grid; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
 .detail-comment-form label { color: var(--color-text-secondary); font-size: var(--text-base); font-weight: 600; }
 .detail-comment-form textarea { width: 100%; padding: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font-size: var(--text-base); line-height: 1.7; resize: vertical; }

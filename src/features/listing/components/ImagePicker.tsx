@@ -15,6 +15,7 @@ type Props = {
 }
 
 const ImagePicker = ({ files, imageUrls, onFilesChange, onImageUrlsChange }: Props) => {
+  const [inputMode, setInputMode] = useState<'file' | 'url'>('file')
   const [urlInput, setUrlInput] = useState('')
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
@@ -78,43 +79,60 @@ const ImagePicker = ({ files, imageUrls, onFilesChange, onImageUrlsChange }: Pro
 
   return (
     <section className="image-picker" aria-label="商品画像">
-      <span className="image-picker-label">商品画像（最大5枚）</span>
-      <label
-        className={`image-dropzone${dragging ? ' is-dragging' : ''}`}
-        onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={handleDrop}
-      >
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          multiple
-          onChange={(event: ChangeEvent<HTMLInputElement>) => {
-            if (event.currentTarget.files) addFiles(event.currentTarget.files)
-            event.currentTarget.value = ''
-          }}
-        />
-        <span className="image-dropzone-icon" aria-hidden="true">{uiIcons.upload}</span>
-        <strong>画像をドラッグ＆ドロップ</strong>
-        <span>またはクリックして選択（JPEG・PNG・WebP、1枚5MB・合計15MBまで）</span>
-      </label>
-      <div className="image-url-form">
-        <input
-          type="url"
-          value={urlInput}
-          onChange={(event) => setUrlInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              addURL()
-            }
-          }}
-          placeholder="https://...（画像URLを追加）"
-          aria-label="商品画像URL"
-        />
-        <button className="secondary-button" type="button" onClick={addURL} disabled={!urlInput.trim()}>URLを追加</button>
+      <div className="image-picker-header">
+        <span className="image-picker-label">商品画像（最大5枚）</span>
+        <span className="image-picker-switch">
+          {inputMode === 'file' ? (
+            <>または <button type="button" className="text-button" onClick={() => { setInputMode('url'); setError('') }}>URLから入力</button></>
+          ) : (
+            <button type="button" className="text-button" onClick={() => { setInputMode('file'); setError('') }}>ファイル選択に戻る</button>
+          )}
+        </span>
       </div>
-      <p className="image-picker-note">アップロードした画像はAIの禁止商品チェック対象です。URL画像は商品には表示されますが、画像判定の対象外です。</p>
+      {inputMode === 'file' ? (
+        <label
+          className={`image-dropzone${dragging ? ' is-dragging' : ''}`}
+          onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
+        >
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              if (event.currentTarget.files) addFiles(event.currentTarget.files)
+              event.currentTarget.value = ''
+            }}
+          />
+          <span className="image-dropzone-icon" aria-hidden="true">{uiIcons.upload}</span>
+          <strong>画像をドラッグ＆ドロップ</strong>
+          <span>またはクリックして選択（JPEG・PNG・WebP、1枚5MB・合計15MBまで）</span>
+        </label>
+      ) : (
+        <div className="image-url-box">
+          <div className="image-url-form">
+            <input
+              type="url"
+              value={urlInput}
+              onChange={(event) => setUrlInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  addURL()
+                }
+              }}
+              placeholder="https://...（画像URLを入力）"
+              aria-label="商品画像URL"
+            />
+            <button className="secondary-button" type="button" onClick={addURL} disabled={!urlInput.trim()}>URLを追加</button>
+          </div>
+          <p className="image-picker-note">URL画像は商品には表示されますが、AIの禁止商品画像判定の対象外です。</p>
+        </div>
+      )}
+      {inputMode === 'file' && (
+        <p className="image-picker-note">アップロードした画像はAIの禁止商品チェック対象です。</p>
+      )}
       {(files.length > 0 || imageUrls.length > 0) && (
         <ul className="image-preview-list">
           {files.map((file, index) => (

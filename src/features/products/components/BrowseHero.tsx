@@ -25,8 +25,8 @@ const BrowseHero = () => (
         <div><small>今週のおすすめ</small><strong>小さな花のある暮らし</strong></div>
         <span className="floating-heart"><Icon name="heart" size={17} /></span>
       </div>
-      <div className="hero-sparkle sparkle-one">✳</div>
-      <div className="hero-sparkle sparkle-two">✳</div>
+      <div className="hero-sparkle sparkle-one" aria-hidden="true"><Icon name="sparkle" size={24} /></div>
+      <div className="hero-sparkle sparkle-two" aria-hidden="true"><Icon name="sparkle" size={18} /></div>
       <span className="hero-sticker">find<br />your<br />next ♡</span>
     </div>
   </section>

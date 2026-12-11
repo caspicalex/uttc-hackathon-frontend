@@ -61,13 +61,13 @@ const ListingAssistant = ({ token, title, category, condition, description, onCl
       </header>
       <p className="listing-assistant-context">{title || '商品名未入力'} · {category || 'カテゴリ未選択'}</p>
       <div className="listing-assistant-messages" ref={messageListRef} role="log" aria-live="polite">
-        {messages.length === 0 && (
-          <p className="listing-assistant-empty">商品の説明や価格の考え方について相談できます。出品フォームの内容を参考に回答します。</p>
-        )}
+        <p className="listing-assistant-message assistant">
+          商品の説明や価格の考え方について相談できます。出品フォームの内容を参考に回答します。
+        </p>
         {messages.map((entry, index) => (
           <p className={`listing-assistant-message ${entry.role}`} key={`${entry.role}-${index}`}>{entry.content}</p>
         ))}
-        {busy && <p className="listing-assistant-status">考えています…</p>}
+        {busy && <p className="listing-assistant-message assistant is-typing">考えています…</p>}
       </div>
       {error && <p className="page-error" role="alert">{error}</p>}
       <form onSubmit={(event) => void send(event)}>

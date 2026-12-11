@@ -43,7 +43,10 @@
 
 /* ===== ImagePicker.tsx ===== */
 .image-picker { display: grid; gap: var(--space-2); }
+.image-picker-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .image-picker-label { color: var(--color-text-secondary); font-size: var(--text-base); font-weight: 600; }
+.image-picker-switch { color: var(--color-text-muted); font-size: var(--text-xs); }
+.image-url-box { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1.5px dashed var(--color-border-strong); border-radius: var(--radius-md); background: var(--color-surface-subtle); }
 .image-dropzone { min-height: 112px; padding: var(--space-4); display: grid; place-content: center; justify-items: center; gap: var(--space-2); border: 1.5px dashed var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text-secondary); background: var(--color-surface-subtle); text-align: center; cursor: pointer; transition: background .15s, border-color .15s; }
 .image-dropzone-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius-pill); color: var(--color-primary); background: var(--color-primary-soft); }
 .image-dropzone:hover, .image-dropzone.is-dragging { border-color: var(--color-primary); background: var(--color-primary-soft); }
@@ -53,7 +56,7 @@
 .image-url-form { display: flex; gap: var(--space-2); }
 .image-url-form input { min-width: 0; min-height: 40px; flex: 1; padding: 0 var(--space-3); }
 .image-url-form button { min-height: 40px; padding: 0 var(--space-3); font-size: var(--text-xs); }
-.image-picker-note { max-width: 44em; margin: 0; color: var(--color-text-muted); font-size: var(--text-xs); line-height: 1.7; }
+.image-picker-note { margin: 0; color: var(--color-text-muted); font-size: var(--text-xs); line-height: 1.7; }
 .image-preview-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .image-preview-list li { position: relative; min-width: 0; display: grid; gap: var(--space-1); }
 .image-preview-list img { width: 100%; height: 76px; border-radius: var(--radius-sm); object-fit: cover; background: var(--color-surface-subtle); }
@@ -67,10 +70,11 @@
 .listing-assistant > header h2 { margin: var(--space-1) 0 0; color: var(--color-text); font-size: var(--text-lg); }
 .listing-assistant > header button { min-height: 32px; font-size: var(--text-xs); }
 .listing-assistant-context { overflow: hidden; margin: var(--space-3) 0; color: var(--color-text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }
-.listing-assistant-messages { min-height: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-1) 0; }
-.listing-assistant-empty, .listing-assistant-status { margin: auto 0; }
+.listing-assistant-messages { min-height: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) 0; }
 .listing-assistant-message { max-width: 88%; white-space: pre-wrap; overflow-wrap: anywhere; }
-.listing-assistant-message.user { align-self: flex-end; }
+.listing-assistant-message.assistant { align-self: flex-start; border-top-left-radius: var(--radius-sm); }
+.listing-assistant-message.is-typing { color: var(--color-text-muted); }
+.listing-assistant-message.user { align-self: flex-end; border-top-right-radius: var(--radius-sm); }
 .listing-assistant > form button { min-height: 40px; padding: 0 var(--space-3); font-size: var(--text-xs); }
 .listing-assistant > form button:disabled { opacity: .6; cursor: not-allowed; }
 
