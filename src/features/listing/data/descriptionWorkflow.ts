@@ -68,7 +68,7 @@ export const getCategoryWorkflow = (category: string, subcategory: string): Cate
     }
     return {
       title: 'ファッション（衣類）出品ワークフロー',
-      hint: 'ブランド・カラー・サイズ・素材 → 着用回数・状態 → 平置き実寸の順に記入すると、購入されやすい説明文を作成できます。',
+      hint: 'ブランド・サイズ・素材 → 状態 → 平置き実寸の順に記入すると説明文を作成できます。',
       fields: apparelTopFields,
     }
   }

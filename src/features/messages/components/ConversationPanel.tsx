@@ -131,7 +131,6 @@ const ConversationPanel = ({
                   <strong>相手は現在離席しているため、AIアシスタントが以下の内容について自動で回答します</strong>
                   <ul>
                     {partnerShareSchedule && <li>発送・対応予定日やスケジュール</li>}
-                    {partnerShareSchedule && <li>よくある質問へのご案内</li>}
                     <li>即購入・値下げ・保管環境などの公開ポリシー</li>
                     <li>商品情報に関するご質問</li>
                   </ul>

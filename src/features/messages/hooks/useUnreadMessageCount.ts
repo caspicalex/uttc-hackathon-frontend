@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getConversations } from '../api/messages'
 import type { Conversation } from '../types'
 import { countUnreadConversations } from '../../../utils/messageReadState'
+import { isApiError } from '../../../utils/apiClient'
 
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000
 
@@ -69,7 +70,17 @@ const fetchUnread = async (force = false) => {
         }
         emit()
       }
-    } catch {
+    } catch (reason) {
+      if (isApiError(reason) && reason.status === 401) {
+        store.token = ''
+        store.userId = ''
+        store.conversations = []
+        store.lastFetchedAt = 0
+        store.snapshot = { userId: '', unreadCount: 0, hasError: false }
+        stopSharedPolling()
+        emit()
+        return
+      }
       if (store.token === targetToken && store.userId === targetUserId) {
         store.snapshot = { ...store.snapshot, userId: targetUserId, hasError: true }
         emit()

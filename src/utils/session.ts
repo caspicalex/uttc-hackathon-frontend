@@ -22,11 +22,13 @@ export function getSession(): Session | null {
 export function saveSession(session: Session) {
   sessionStorage.setItem('nook-token', session.token)
   sessionStorage.setItem('nook-user', JSON.stringify(session.user))
+  window.dispatchEvent(new Event('nook:session-changed'))
 }
 
 export function clearSession() {
   sessionStorage.removeItem('nook-token')
   sessionStorage.removeItem('nook-user')
+  window.dispatchEvent(new Event('nook:session-changed'))
 }
 
 export function getFavorites(): string[] {

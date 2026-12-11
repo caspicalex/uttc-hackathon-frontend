@@ -1,12 +1,12 @@
 @import '../../styles/breakpoints.css';
 
 /* ===== MessagesPage.tsx (Inbox Layout) ===== */
-.inbox-layout { display: grid; grid-template-columns: 296px minmax(0, 1fr); min-height: 576px; max-height: min(680px, calc(100vh - 180px)); overflow: hidden; }
+.inbox-layout { display: grid; grid-template-columns: 296px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: clamp(640px, calc(100vh - 150px), 820px); max-height: 820px; overflow: hidden; }
 .messages-page-error { margin: 0 0 var(--space-3); }
 
 /* ===== ThreadList.tsx ===== */
-.thread-list { display: flex; flex-direction: column; min-height: 0; padding: var(--space-4) 0 0; border-right: 1px solid var(--color-border); }
-.thread-list-items { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: var(--space-4); }
+.thread-list { display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: var(--space-4) 0 0; border-right: 1px solid var(--color-border); }
+.thread-list-items { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: var(--space-4); }
 .thread-list h2 { margin: 0 var(--space-4) var(--space-3); color: var(--color-text); font-size: var(--text-base); }
 .thread-list h2 span { margin-left: var(--space-1); color: var(--color-text-muted); font-weight: 400; }
 .thread-role-tabs { display: flex; gap: var(--space-1); margin: 0 var(--space-3) var(--space-3); padding: var(--space-1); border-radius: var(--radius-md); background: var(--color-surface-subtle); }
@@ -38,7 +38,7 @@
 .thread-summary .thread-last { max-width: 196px; color: var(--color-text-muted); }
 
 /* ===== ConversationPanel.tsx ===== */
-.conversation-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 0 var(--space-5) var(--space-4); }
+.conversation-panel { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 0 var(--space-5) var(--space-4); }
 .conversation-header { min-height: 64px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); }
 .conversation-header strong, .conversation-header small { display: block; }
 .conversation-header strong { color: var(--color-text); font-size: var(--text-base); }
@@ -66,7 +66,7 @@
 .conversation-product div { flex: 1; display: grid; gap: var(--space-1); }
 .conversation-product small { color: var(--color-text-muted); font-size: var(--text-xs); }
 .conversation-product strong, .conversation-product b { color: var(--color-text); font-size: var(--text-base); }
-.conversation-messages { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-6) var(--space-2) var(--space-4); }
+.conversation-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-6) var(--space-2) var(--space-4); }
 .conversation-intro { margin: 0; padding: var(--space-3) var(--space-4); text-align: left; }
 .chat-message { width: fit-content; max-width: 82%; margin: var(--space-3) 0; }
 .chat-message > span { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-1) var(--space-1); color: var(--color-text-muted); font-size: var(--text-xs); }
@@ -118,8 +118,8 @@
 
 /* ===== Responsive ===== */
 @media (--bp-mobile) {
-  .inbox-layout { grid-template-columns: minmax(0, 1fr); max-height: none; }
-  .thread-list { max-height: 240px; border-right: 0; border-bottom: 1px solid var(--color-border); }
-  .conversation-panel { min-height: 480px; max-height: 600px; padding: 0 var(--space-3) var(--space-3); }
+  .inbox-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; height: auto; max-height: none; }
+  .thread-list { max-height: 260px; border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .conversation-panel { min-height: 520px; max-height: 680px; padding: 0 var(--space-3) var(--space-3); }
   .conversation-messages { min-height: 260px; }
 }
