@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from 'react'
 import type { AISearchIntent, AISearchRefinement } from '../api/products'
 
 type Props = {
@@ -17,7 +18,17 @@ const AISearchBanner = ({
   onSelectFollowUp,
   onRemoveRefinementFrom,
 }: Props) => {
+  const [customAnswer, setCustomAnswer] = useState('')
+
   if (!query.trim() || (!aiSearching && !aiIntent)) return null
+
+  const handleCustomSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const trimmed = customAnswer.trim()
+    if (!trimmed || !aiIntent?.followUp) return
+    onSelectFollowUp(aiIntent.followUp.question, trimmed)
+    setCustomAnswer('')
+  }
 
   return (
     <div className="ai-search-banner" role="status">
@@ -65,6 +76,19 @@ const AISearchBanner = ({
                     {option}
                   </button>
                 ))}
+                <form className="ai-followup-custom" onSubmit={handleCustomSubmit}>
+                  <input
+                    type="text"
+                    value={customAnswer}
+                    maxLength={80}
+                    placeholder="その他を自由入力…"
+                    aria-label="その他の条件を自由に入力"
+                    onChange={(event) => setCustomAnswer(event.target.value)}
+                  />
+                  <button type="submit" disabled={!customAnswer.trim()}>
+                    絞り込む
+                  </button>
+                </form>
               </div>
             </div>
           )}

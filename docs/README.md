@@ -1,6 +1,6 @@
-# フロントエンド詳細設計書
+# # sotto. Docs for experts (Frontend)
 
-本ドキュメントは `sotto.` フロントエンド（React 19 + TypeScript + Vite）のディレクトリ構成、ルーティング、状態管理、デザインシステム、AI検索スコアリング、およびデプロイ構成を記録する。
+本ドキュメントは `sotto.` フロントエンド（React 19 + TypeScript + Vite）のディレクトリ構成、ルーティング、状態管理、デザインシステム、AI検索スコアリング、およびデプロイ構成を記録したものです。
 
 **関連ドキュメント**
 - バックエンド API / DB / AI 仕様：別リポジトリ `backend/docs/`（`api_spec.md`, `backend_spec.md`, `db_spec.md`, `ai_spec.md`）を参照
@@ -21,7 +21,7 @@
 
 ## ディレクトリ構成（Feature-based）
 
-画面・業務ドメインごとに `api/`, `components/`, `hooks/`, `pages/`, `types.ts`, `*.css` を凝集させる Feature-based 構成を採用。
+画面・業務ドメインごとに `api/`, `components/`, `hooks/`, `pages/`, `types.ts`, `*.css` を凝集させる Feature-based 構成に変更
 
 ```text
 src/

@@ -1,15 +1,24 @@
-# Frontend
+<p align="center">
+  <img src="./public/sotto-logo.svg" alt="sotto. logo" height="56" />
+</p>
 
-React + TypeScript + Vite
+# sotto. — ことばで探せて、気負わず出せる。
 
-## API configuration
+**AIがそっと寄り添うフリマアプリ `sotto.`（ソット）のフロントエンド（React 19 + TypeScript + Vite）リポジトリです。**
 
-For local development, create `.env.local` with:
+音楽用語の *sotto voce*（ささやくように）と日本語の「そっと」に由来し、正確な商品名を知らなくても自然な言葉で探せ、出品ややり取りの不安を AI が裏方で静かに支えるフリマ体験を目指すべくして名付けました。
 
-```env
-VITE_API_BASE_URL=http://localhost:8080
-```
+Backend のレポジトリは[コチラ](https://github.com/caspicalex/uttc-hackathon-backend)です。こちらに詳しい機能の解説を記しました。
 
-For a Vercel deployment, set `VITE_API_BASE_URL` in the Vercel project's environment variables to the deployed backend's HTTPS Cloud Run URL, then redeploy the frontend. The backend's `FRONTEND_ORIGIN` must be set to the exact public frontend origin (for example, `https://uttc-hackathon-frontend.vercel.app`) and the backend must be redeployed after changing it. The origin must not include a path or trailing slash. The backend also permits HTTPS deployment URLs under `uttc-hackathon-frontend-*.vercel.app` for this project; unrelated Vercel projects are not allowed.
+---
 
-The development server uses `http://localhost:8080` only when `VITE_API_BASE_URL` is unset. Production API requests require the variable; if it is missing, the app shows a configuration error instead of silently sending requests to localhost or the frontend host.
+## 技術スタック
+
+| 項目 | 技術 |
+| --- | --- |
+| フレームワーク | React 19 + TypeScript 5.9 + React Router v7 |
+| ビルド / CSS | Vite 8 + Lightning CSS（カスタム CSS トークン・ライト／ダーク両対応） |
+| パッケージ管理 | pnpm 12 |
+| ホスティング / CI | Vercel (`vercel.json` SPA リライト) / GitHub Actions (`.github/workflows/ci.yml`) |
+
+詳細なディレクトリ構成・ルーティング・状態管理・デザインシステム規約は [`docs/frontend_spec.md`](./docs/frontend_spec.md) を参照してください。
