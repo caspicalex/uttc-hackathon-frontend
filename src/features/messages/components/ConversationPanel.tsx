@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import InfoTooltip from '../../../components/InfoTooltip'
 import type { Conversation, Message, MessageReaction } from '../types'
 import type { Product } from '../../products/types'
 import type { RoleFilter } from '../utils/threadSelectors'
@@ -186,7 +187,12 @@ const ConversationPanel = ({
             <button className="primary-button" disabled={busy || !draft.trim()}>{busy ? '送信中…' : '送信'}</button>
           </form>
           <div className="conversation-status">
-            <p className="polling-note">メッセージは約5分ごとに自動更新されます。</p>
+            <InfoTooltip
+              label="メッセージの自動更新について"
+              text="メッセージは約5分ごとに自動更新されます。別タブから戻った際も最新化されます。"
+              placement="top"
+              align="right"
+            />
             <button
               className="text-button conversation-refresh"
               type="button"

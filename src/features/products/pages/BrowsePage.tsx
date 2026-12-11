@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import BrandLogo from '../../../components/BrandLogo'
 import HeaderActions from '../../../components/HeaderActions'
 import Icon from '../../../components/Icon'
+import InfoTooltip from '../../../components/InfoTooltip'
 import BrowseAiPromoSection from '../components/BrowseAiPromoSection'
 import BrowseCategorySection from '../components/BrowseCategorySection'
 import BrowseDialog from '../components/BrowseDialog'
@@ -64,11 +65,17 @@ const BrowsePage = () => {
           <input
             ref={searchInputRef}
             aria-label="AI検索で商品を探す"
-            placeholder="AI検索：なにをお探しですか？（Enterで全件検索）"
+            placeholder="AI検索：なにをお探しですか？"
             value={catalog.query}
             onChange={(event) => catalog.setQuery(event.target.value)}
           />
           <kbd>⌘ K</kbd>
+          <InfoTooltip
+            label="AI検索のヒント"
+            text="Enterキーで全商品のAI自然文検索ページへ移動します。⌘K / Ctrl+K で素早く入力できます。"
+            placement="bottom"
+            align="right"
+          />
         </form>
         <HeaderActions user={catalog.user} token={catalog.token} />
       </header>

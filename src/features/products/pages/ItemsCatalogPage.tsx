@@ -1,4 +1,5 @@
 import Icon from '../../../components/Icon'
+import InfoTooltip from '../../../components/InfoTooltip'
 import PageFrame from '../../../components/PageFrame'
 import AISearchBanner from '../components/AISearchBanner'
 import BrowseProductGrid from '../components/BrowseProductGrid'
@@ -42,11 +43,14 @@ const ItemsCatalogPage = () => {
                 通常検索
               </button>
             </div>
-            <span className="search-mode-hint">
-              {isAiMode
-                ? '自然文・同義語・予算をAIが解析して提案します'
-                : 'キーワード一致のみで検索（AI解析なし）'}
-            </span>
+            <InfoTooltip
+              label="検索モードの説明"
+              text={isAiMode
+                ? '自然文・同義語・予算をAIが解析して関連度の高い順に提案します。'
+                : '商品名・カテゴリ・説明文のキーワード一致のみで高速検索します（AI解析なし）。'}
+              placement="bottom"
+              align="left"
+            />
           </div>
 
           <form className="catalog-search-form" onSubmit={catalog.handleSearchSubmit}>
@@ -58,7 +62,7 @@ const ItemsCatalogPage = () => {
                 aria-label={isAiMode ? 'AIに自然な言葉で商品を検索' : 'キーワードで商品を検索'}
                 placeholder={isAiMode
                   ? '例：10月下旬に着るおしゃれな上着 / 3000円以下のプレゼント'
-                  : 'キーワードを入力（商品名・カテゴリ・説明文に一致）'}
+                  : 'キーワードを入力'}
                 value={catalog.draftQuery}
                 onChange={(event) => catalog.setDraftQuery(event.target.value)}
               />

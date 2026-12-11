@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import InfoTooltip from '../../../components/InfoTooltip'
 import PageFrame from '../../../components/PageFrame'
 import { createConversation, getConversations } from '../../messages/api/messages'
 import type { Conversation } from '../../messages/types'
@@ -240,9 +241,17 @@ const ProductPage = () => {
                             ? '取引中'
                             : busy ? '購入手続き中…' : '購入する'}
                     </button>
-                    <button className="secondary-button" disabled={busy || isDemoProduct} onClick={() => void openConversation()}>
-                      出品者にDMする（非公開）
-                    </button>
+                    <div className="detail-dm-row">
+                      <button className="secondary-button detail-dm-button" disabled={busy || isDemoProduct} onClick={() => void openConversation()}>
+                        出品者にDMする
+                      </button>
+                      <InfoTooltip
+                        label="DMについての補足"
+                        text="出品者とあなただけの1対1の非公開メッセージです。公開での質問はページ下部のコメント欄をご利用ください。"
+                        placement="top"
+                        align="right"
+                      />
+                    </div>
                   </>
                 )}
               </div>
