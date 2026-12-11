@@ -57,12 +57,14 @@ const BrowsePage = () => {
           <span className="brand-mark"><Icon name="leaf" size={21} /></span>
           <span>nook<span className="brand-period">.</span></span>
         </Link>
-        <form className="search-box" role="search" onSubmit={handleSearchSubmit}>
-          <Icon name="search" size={19} />
+        <form className="search-box is-ai-search" role="search" onSubmit={handleSearchSubmit}>
+          <span className="search-ai-icon" title="AI自然文検索対応">
+            <Icon name="sparkle" size={18} />
+          </span>
           <input
             ref={searchInputRef}
-            aria-label="商品を検索"
-            placeholder="なにをお探しですか？（Enterで全件検索）"
+            aria-label="AI検索で商品を探す"
+            placeholder="AI検索：なにをお探しですか？（Enterで全件検索）"
             value={catalog.query}
             onChange={(event) => catalog.setQuery(event.target.value)}
           />

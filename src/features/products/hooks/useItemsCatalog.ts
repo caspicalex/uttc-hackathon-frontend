@@ -44,6 +44,8 @@ const scoreProduct = (item: Product, rawQuery: string, intent: AISearchIntent | 
   return score
 }
 
+export type SearchMode = 'ai' | 'keyword'
+
 export const useItemsCatalog = () => {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -52,6 +54,7 @@ export const useItemsCatalog = () => {
   const user = session?.user ?? null
 
   const query = searchParams.get('q') ?? ''
+  const searchMode: SearchMode = searchParams.get('mode') === 'keyword' ? 'keyword' : 'ai'
   const category = searchParams.get('category') || 'すべて'
   const subcategory = searchParams.get('subcategory') || 'すべて'
   const sortBy = searchParams.get('sort') || (query ? 'relevance' : 'new')
@@ -67,7 +70,14 @@ export const useItemsCatalog = () => {
   const [backendError, setBackendError] = useState('')
   const [aiIntent, setAiIntent] = useState<AISearchIntent | null>(null)
   const [aiSearching, setAiSearching] = useState(false)
+  const [aiResolvedKey, setAiResolvedKey] = useState('')
   const [refinements, setRefinements] = useState<AISearchRefinement[]>([])
+
+  const currentAiKey = useMemo(
+    () => (searchMode === 'ai' && query.trim() ? JSON.stringify([query.trim(), refinements]) : ''),
+    [query, refinements, searchMode],
+  )
+  const isAiPending = Boolean(currentAiKey) && (aiSearching || aiResolvedKey !== currentAiKey)
 
   useEffect(() => {
     setDraftQuery(query)
@@ -107,19 +117,29 @@ export const useItemsCatalog = () => {
 
   useEffect(() => {
     const trimmed = query.trim()
-    if (!trimmed) {
+    if (!trimmed || searchMode !== 'ai') {
       setAiIntent(null)
       setAiSearching(false)
+      setAiResolvedKey('')
       return
     }
     let active = true
     setAiSearching(true)
     searchProductsWithAI(trimmed, refinements)
-      .then((intent) => { if (active) setAiIntent(intent) })
-      .catch(() => { if (active) setAiIntent(null) })
-      .finally(() => { if (active) setAiSearching(false) })
+      .then((intent) => {
+        if (active) setAiIntent(intent)
+      })
+      .catch(() => {
+        if (active) setAiIntent(null)
+      })
+      .finally(() => {
+        if (active) {
+          setAiResolvedKey(currentAiKey)
+          setAiSearching(false)
+        }
+      })
     return () => { active = false }
-  }, [query, refinements])
+  }, [currentAiKey, query, refinements, searchMode])
 
   const updateParams = (updates: Record<string, string | null>) => {
     const next = new URLSearchParams(searchParams)
@@ -131,6 +151,15 @@ export const useItemsCatalog = () => {
       }
     }
     setSearchParams(next)
+  }
+
+  const setSearchMode = (mode: SearchMode) => {
+    if (mode === searchMode) return
+    setRefinements([])
+    updateParams({
+      mode: mode === 'keyword' ? 'keyword' : null,
+      page: '1',
+    })
   }
 
   const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -171,7 +200,7 @@ export const useItemsCatalog = () => {
         scored.push({ item, score: 1 })
         continue
       }
-      const score = scoreProduct(item, query, aiIntent)
+      const score = scoreProduct(item, query, searchMode === 'ai' ? aiIntent : null)
       if (score > 0) scored.push({ item, score })
     }
 
@@ -183,7 +212,7 @@ export const useItemsCatalog = () => {
     })
 
     return scored.map((entry) => entry.item)
-  }, [aiIntent, category, products, query, sortBy, subcategory])
+  }, [aiIntent, category, products, query, searchMode, sortBy, subcategory])
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE))
   const safePage = Math.min(currentPage, totalPages)
@@ -260,6 +289,8 @@ export const useItemsCatalog = () => {
   return {
     user,
     query,
+    searchMode,
+    setSearchMode,
     draftQuery,
     setDraftQuery,
     category,
@@ -275,6 +306,7 @@ export const useItemsCatalog = () => {
     hasActiveFilter: Boolean(query || category !== 'すべて' || subcategory !== 'すべて'),
     aiIntent,
     aiSearching,
+    isAiPending,
     refinements,
     filteredCount: filteredProducts.length,
     pageProducts,
