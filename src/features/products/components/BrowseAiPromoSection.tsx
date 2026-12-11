@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import BrandLogo from '../../../components/BrandLogo'
 import Icon from '../../../components/Icon'
 
 type Props = {
@@ -21,9 +22,9 @@ const BrowseAiPromoSection = ({ onOpenSellDialog }: Props) => (
     </section>
 
     <footer className="site-footer">
-      <Link className="brand footer-brand" to="/browse"><span className="brand-mark"><Icon name="leaf" size={18} /></span><span>nook<span className="brand-period">.</span></span></Link>
-      <p>大切なものに、もう一度出会いを。</p>
-      <span>© 2026 nook market</span>
+      <Link className="brand footer-brand" to="/browse" aria-label="sotto. ホーム"><BrandLogo height={30} /></Link>
+      <p>AIがそっと寄り添うフリマアプリ。大切なものに、もう一度出会いを。</p>
+      <span>© 2026 sotto.</span>
     </footer>
   </>
 )

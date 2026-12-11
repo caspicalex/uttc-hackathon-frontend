@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
+import BrandLogo from '../components/BrandLogo'
 import HeaderActions from '../components/HeaderActions'
-import Icon from '../components/Icon'
 import { getSession } from '../utils/session'
 import { ErrorIllustration } from './ErrorIllustrations'
 import './error.css'
@@ -65,9 +65,8 @@ const ErrorPage = ({ code, onReset }: Props) => {
   return (
     <div className="inner-page">
       <header className="inner-header">
-        <Link className="brand" to="/browse" onClick={onReset}>
-          <span className="brand-mark"><Icon name="leaf" size={21} /></span>
-          <span>nook<span className="brand-period">.</span></span>
+        <Link className="brand" to="/browse" aria-label="sotto. ホーム" onClick={onReset}>
+          <BrandLogo height={36} />
         </Link>
         <HeaderActions user={session?.user ?? null} token={session?.token ?? ''} />
       </header>

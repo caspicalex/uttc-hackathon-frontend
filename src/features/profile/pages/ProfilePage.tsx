@@ -64,7 +64,7 @@ const ProfilePage = () => {
     <PageFrame eyebrow="YOUR NOOK" title={pageTitle} description={content.description}>
       {!session || !profileUser ? (
         <div className="page-card sign-in-prompt">
-          <h2>ログインして、nookをもっと便利に</h2>
+          <h2>ログインして、sotto.をもっと便利に</h2>
           <p>出品・購入・メッセージやお気に入りをまとめて管理できます。</p>
           <Link className="primary-button" to="/login" state={{ from: '/profile' }}>ログイン</Link>
         </div>
@@ -170,7 +170,7 @@ const ProfilePage = () => {
                   <section className="page-card payment-placeholder">
                     <span aria-hidden="true">{profileNavIcons.payment}</span>
                     <h3>決済サービス連携後に設定できます</h3>
-                    <p>現在は決済事業者が接続されていないため、支払い方法を登録できません。カード番号などの決済情報をnookに保存することはありません。</p>
+                    <p>現在は決済事業者が接続されていないため、支払い方法を登録できません。カード番号などの決済情報をsotto.に保存することはありません。</p>
                     <button className="secondary-button" type="button" disabled>決済サービス連携は準備中です</button>
                   </section>
                 )}

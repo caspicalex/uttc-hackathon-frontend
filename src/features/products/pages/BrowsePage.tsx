@@ -1,5 +1,6 @@
 import { useEffect, useRef, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import BrandLogo from '../../../components/BrandLogo'
 import HeaderActions from '../../../components/HeaderActions'
 import Icon from '../../../components/Icon'
 import BrowseAiPromoSection from '../components/BrowseAiPromoSection'
@@ -53,9 +54,8 @@ const BrowsePage = () => {
   return (
     <div className="app-shell">
       <header className="site-header">
-        <Link className="brand" to="/browse" aria-label="nook ホーム">
-          <span className="brand-mark"><Icon name="leaf" size={21} /></span>
-          <span>nook<span className="brand-period">.</span></span>
+        <Link className="brand" to="/browse" aria-label="sotto. ホーム">
+          <BrandLogo height={36} />
         </Link>
         <form className="search-box is-ai-search" role="search" onSubmit={handleSearchSubmit}>
           <span className="search-ai-icon" title="AI自然文検索対応">

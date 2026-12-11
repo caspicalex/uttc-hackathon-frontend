@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import BrandLogo from './BrandLogo'
 import HeaderActions from './HeaderActions'
-import Icon from './Icon'
 import { getSession } from '../utils/session'
 
 type Props = {
@@ -17,9 +17,8 @@ const PageFrame = ({ eyebrow, title, description, children }: Props) => {
   return (
     <div className="inner-page">
       <header className="inner-header">
-        <Link className="brand" to="/browse">
-          <span className="brand-mark"><Icon name="leaf" size={21} /></span>
-          <span>nook<span className="brand-period">.</span></span>
+        <Link className="brand" to="/browse" aria-label="sotto. ホーム">
+          <BrandLogo height={36} />
         </Link>
         <HeaderActions user={session?.user ?? null} token={session?.token ?? ''} />
       </header>

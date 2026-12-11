@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 96" width="368" height="96" role="img" aria-label="sotto. logo">
+  <style>
+    .mark-bg { fill: #dfece3; stroke: #bfd6c6; stroke-width: 1.5; }
+    .mark-tag { fill: #2f6048; }
+    .mark-hole { fill: #dfece3; }
+    .mark-sparkle { fill: #f7faf7; }
+    .word { fill: none; stroke: #223028; stroke-width: 7.4; stroke-linecap: round; stroke-linejoin: round; }
+    .note-beam { fill: none; stroke: #223028; stroke-width: 8.2; stroke-linecap: round; }
+    .note-head { fill: #223028; }
+    .slur { fill: none; stroke: #2f6048; stroke-width: 2.6; stroke-linecap: round; opacity: 0.74; }
+    .accent { fill: #e07d50; }
+    @media (prefers-color-scheme: dark) {
+      .mark-bg { fill: #24392d; stroke: #365744; }
+      .mark-tag { fill: #4e926c; }
+      .mark-hole { fill: #24392d; }
+      .mark-sparkle { fill: #f5faf6; }
+      .word { stroke: #e4ebe3; }
+      .note-beam { stroke: #e4ebe3; }
+      .note-head { fill: #e4ebe3; }
+      .slur { stroke: #8ec9a6; opacity: 0.8; }
+      .accent { fill: #eb9369; }
+    }
+  </style>
+
+  <!-- Symbol mark: flea-market price tag + subtle AI sparkle -->
+  <g transform="translate(12, 18)">
+    <rect class="mark-bg" x="0" y="0" width="56" height="56" rx="28" />
+    <path class="mark-tag" d="M17.2 13.5h9.8c1.3 0 2.5.5 3.4 1.4l11.9 11.9c1.9 1.9 1.9 4.9 0 6.8l-8.7 8.7c-1.9 1.9-4.9 1.9-6.8 0L14.9 30.4c-.9-.9-1.4-2.1-1.4-3.4v-9.8c0-2 1.6-3.7 3.7-3.7Z" />
+    <circle class="mark-hole" cx="21.4" cy="21.4" r="2.4" />
+    <path class="mark-sparkle" d="M31 24.3c.6 3.5 2 4.9 5.5 5.5-3.5.6-4.9 2-5.5 5.5-.6-3.5-2-4.9-5.5-5.5 3.5-.6 4.9-2 5.5-5.5Z" />
+  </g>
+
+  <!-- Wordmark: "sotto." — two "o"s as subtle inward speech bubbles, "tt" as two people / beamed 8th note -->
+  <g transform="translate(88, 2)">
+    <!-- s -->
+    <path class="word" d="M31 34.5c-2.6-3.4-7.2-5-12.2-5-6.6 0-11.3 3.2-11.3 7.8 0 4.9 4.5 6.8 11.7 8.1 7.6 1.4 12.6 3.5 12.6 9.1 0 5.6-5.3 9.2-12.7 9.2-5.9 0-10.8-2-13.4-5.7" />
+
+    <!-- Left "o": subtle speech bubble pointing right toward the left "t" -->
+    <path class="word" d="M76 60.9A17 17 0 1 1 83 52.3L85.2 60.6Z" />
+
+    <!-- "tt" as seamless beamed 8th notes / two people (stem left edge flush with rotated oval tangent) -->
+    <path class="word" d="M108 21.5L108 60.5" />
+    <ellipse class="note-head" cx="113.4" cy="60.0" rx="9.2" ry="6.6" transform="rotate(-14 113.4 60.0)" />
+
+    <path class="word" d="M142 16.5L142 60.5" />
+    <ellipse class="note-head" cx="147.4" cy="60.0" rx="9.2" ry="6.6" transform="rotate(-14 147.4 60.0)" />
+
+    <!-- Gentle upward-tilted musical beam connecting both t's -->
+    <path class="note-beam" d="M98.5 34.5 Q 125 28 154 26.5" />
+
+    <!-- Right "o": subtle speech bubble pointing left toward the right "t" -->
+    <path class="word" d="M176 52.3A17 17 0 1 1 183 60.9L173.8 60.6Z" />
+
+    <!-- Warm terracotta-orange round period "." -->
+    <circle class="accent" cx="227" cy="59.5" r="5.6" />
+
+    <!-- Delicate musical slur arc (sotto voce) underneath -->
+    <path class="slur" d="M14 77.5 Q 111 91 208 76.5" />
+  </g>
+</svg>

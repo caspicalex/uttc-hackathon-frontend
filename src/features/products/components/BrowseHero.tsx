@@ -5,9 +5,9 @@ import { sampleProducts } from '../data/sampleProducts'
 const BrowseHero = () => (
   <section className="hero">
     <div className="hero-copy">
-      <div className="eyebrow"><span className="eyebrow-dot" /> GOOD THINGS, AGAIN.</div>
-      <h1>好きなものを、<br /><span>次の誰かへ。</span></h1>
-      <p>使わなくなったものに、新しい出会いを。<br />nookは、ものと人をつなぐフリマアプリです。</p>
+      <div className="eyebrow"><span className="eyebrow-dot" /> SOTTO VOCE, SOFTLY.</div>
+      <h1>ことばで探せて、<br /><span>気負わず出せる。</span></h1>
+      <p>AIがそっと寄り添うフリマアプリ。<br />使わなくなったものに、やさしい次の出会いを。</p>
       <div className="hero-actions">
         <a className="primary-button" href="#items">商品を見てみる <Icon name="arrow" size={18} /></a>
         <Link className="text-button" to="/sell">出品してみる</Link>

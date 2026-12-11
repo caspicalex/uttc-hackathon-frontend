@@ -41,7 +41,7 @@ const AuthPage = ({ mode }: Props) => {
   return (
     <PageFrame
       eyebrow={isRegister ? 'JOIN THE COMMUNITY' : 'WELCOME BACK'}
-      title={isRegister ? 'nookへようこそ' : 'おかえりなさい'}
+      title={isRegister ? 'sotto.へようこそ' : 'おかえりなさい'}
       description="好きなものとの、新しい出会いを。"
     >
       <form className="standalone-form auth-form" onSubmit={(event) => void submit(event)}>

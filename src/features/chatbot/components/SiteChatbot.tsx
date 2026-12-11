@@ -84,12 +84,12 @@ const SiteChatbot = () => {
   return (
     <div className="site-chatbot">
       {open && (
-        <section className="site-chatbot-panel" role="dialog" aria-label="nook 案内アシスタント">
+        <section className="site-chatbot-panel" role="dialog" aria-label="sotto. 案内アシスタント">
           <header className="site-chatbot-header">
             <div className="site-chatbot-title">
               <span className="site-chatbot-badge" aria-hidden="true">{uiIcons.sparkles}</span>
               <div>
-                <h2>nook 案内アシスタント</h2>
+                <h2>sotto. 案内アシスタント</h2>
                 <small>使い方や機能をご案内します</small>
               </div>
             </div>
@@ -106,7 +106,7 @@ const SiteChatbot = () => {
           <div className="site-chatbot-messages" ref={listRef} aria-live="polite">
             <div className="site-chatbot-item assistant">
               <p className="site-chatbot-bubble">
-                こんにちは！nook の使い方、出品・購入の流れ、メッセージの確認方法など、気になることを聞いてください。
+                こんにちは！sotto. の使い方、出品・購入の流れ、メッセージの確認方法など、気になることを聞いてください。
               </p>
               {entries.length === 0 && (
                 <div className="site-chatbot-suggestions">
@@ -163,13 +163,13 @@ const SiteChatbot = () => {
       <button
         type="button"
         className={`site-chatbot-fab${open ? ' is-open' : ''}`}
-        aria-label={open ? 'nookAIを閉じる' : 'nookAIを開く'}
-        title={open ? '閉じる' : 'nookAI'}
+        aria-label={open ? 'sotto AIを閉じる' : 'sotto AIを開く'}
+        title={open ? '閉じる' : 'sotto AI'}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
         <span aria-hidden="true">{open ? '×' : uiIcons.sparkles}</span>
-        {!open && <small className="site-chatbot-fab-label">nookAI</small>}
+        {!open && <small className="site-chatbot-fab-label">sotto AI</small>}
       </button>
     </div>
   )

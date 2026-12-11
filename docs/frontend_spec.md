@@ -1,6 +1,6 @@
 # フロントエンド詳細設計書
 
-本ドキュメントは `nook` フロントエンド（React 19 + TypeScript + Vite）のディレクトリ構成、ルーティング、状態管理、デザインシステム、AI検索スコアリング、およびデプロイ構成を記録する。
+本ドキュメントは `sotto.` フロントエンド（React 19 + TypeScript + Vite）のディレクトリ構成、ルーティング、状態管理、デザインシステム、AI検索スコアリング、およびデプロイ構成を記録する。
 
 **関連ドキュメント**
 - バックエンド API / DB / AI 仕様：別リポジトリ `backend/docs/`（`api_spec.md`, `backend_spec.md`, `db_spec.md`, `ai_spec.md`）を参照
@@ -47,7 +47,7 @@ src/
 | パス | ページ | 認証 | 備考 |
 | --- | --- | :---: | --- |
 | `/` , `/browse` | `BrowsePage` | 不要 | 新着最大 20 件、9大カテゴリ×サブカテゴリ絞り込み、`⌘K` 検索窓 |
-| `/items` | `ItemsCatalogPage` | 不要 | `POST /api/ai/search` 連携の自然文検索・関連度ソート・24件ページネーション |
+| `/items` | `ItemsCatalogPage` | 不要 | `AI検索 / 通常検索` 切替・`POST /api/ai/search` 連携の自然文検索・検索中アニメーション・関連度ソート・24件ページネーション |
 | `/products/:id` , `/purchase/:id` | `ProductPage` | 不要（購入・コメント投稿・DM開始は要認証） | 画像ギャラリー・商品情報テーブル・出品者カード・公開コメント |
 | `/users/:id` | `PublicProfilePage` | 不要（フォローは要認証） | 出品者プロフィール・販売中絞り込み |
 | `/sell` | `SellPage` | 必要 | 2ステップ出品・価格ヒストグラム・AI補助・モデレーション |

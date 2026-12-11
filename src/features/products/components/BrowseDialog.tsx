@@ -56,10 +56,10 @@ const BrowseDialog = ({
         <>
           <div className="modal-icon"><Icon name="leaf" size={24} /></div>
           <span className="section-kicker">{authMode === 'register' ? 'JOIN THE COMMUNITY' : 'WELCOME BACK'}</span>
-          <h2>{authMode === 'register' ? 'nookへようこそ' : 'おかえりなさい'}</h2>
+          <h2>{authMode === 'register' ? 'sotto.へようこそ' : 'おかえりなさい'}</h2>
           <p className="modal-description">好きなものとの、新しい出会いを。</p>
           <form className="form-stack" onSubmit={(event) => void onAuthSubmit(event)}>
-            {authMode === 'register' && <label>お名前<input name="name" autoComplete="name" required placeholder="nook 花子" /></label>}
+            {authMode === 'register' && <label>お名前<input name="name" autoComplete="name" required placeholder="sotto 花子" /></label>}
             <label>メールアドレス<input name="email" type="email" autoComplete="email" required placeholder="hello@example.com" /></label>
             <label>パスワード<input name="password" type="password" autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} minLength={8} maxLength={72} required placeholder="8〜72文字" /></label>
             {error && <p className="form-error" role="alert">{error}</p>}

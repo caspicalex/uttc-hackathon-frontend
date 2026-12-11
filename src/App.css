@@ -6,6 +6,7 @@ main { max-width: 1192px; margin: 0 auto; }
 .app-shell { width: 100%; overflow: hidden; padding-bottom: calc(var(--space-7) + var(--space-6)); background: var(--color-surface-elevated); }
 .brand { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-primary); font-size: var(--text-xl); font-weight: 700; letter-spacing: -1px; flex: 0 0 auto; }
 .brand-mark { width: 32px; height: 32px; border-radius: var(--radius-pill); display: grid; place-items: center; background: var(--color-primary-soft); color: var(--color-primary); }
+.brand-logo-svg { display: block; width: auto; flex: 0 0 auto; }
 .brand-period { color: var(--color-accent); }
 .eyebrow, .section-kicker { color: var(--color-text-muted); letter-spacing: 1.4px; font-size: var(--text-xs); font-weight: 700; }
 .eyebrow { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); }
