@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { createConversation } from '../../messages/api/messages'
 import { purchaseProduct } from '../../purchase/api/purchase'
-import { getProducts, searchProductsWithAI, type AISearchIntent, type AISearchRefinement } from '../api/products'
+import { getMyLikes, getProducts, likeProduct, searchProductsWithAI, unlikeProduct, type AISearchIntent, type AISearchRefinement } from '../api/products'
 import { getSubcategories } from '../data/categories'
 import { sampleProducts } from '../data/sampleProducts'
 import type { Product } from '../types'
@@ -10,15 +10,6 @@ import { getSession } from '../../../utils/session'
 import { showToast } from '../../../utils/toast'
 
 const PAGE_SIZE = 24
-
-const loadFavorites = (): string[] => {
-  try {
-    const saved = JSON.parse(localStorage.getItem('nook-favorites') ?? '[]') as unknown
-    return Array.isArray(saved) && saved.every((id) => typeof id === 'string') ? saved : []
-  } catch {
-    return []
-  }
-}
 
 const scoreProduct = (item: Product, rawQuery: string, intent: AISearchIntent | null): number => {
   const titleLower = item.title.toLowerCase()
@@ -69,7 +60,7 @@ export const useItemsCatalog = () => {
 
   const [draftQuery, setDraftQuery] = useState(query)
   const [products, setProducts] = useState<Product[]>(import.meta.env.DEV ? sampleProducts : [])
-  const [favorites, setFavorites] = useState<string[]>(loadFavorites)
+  const [favorites, setFavorites] = useState<string[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [backendReady, setBackendReady] = useState(false)
@@ -99,6 +90,20 @@ export const useItemsCatalog = () => {
     })
     return () => { active = false }
   }, [])
+
+  useEffect(() => {
+    if (!token) {
+      setFavorites([])
+      return
+    }
+    let active = true
+    getMyLikes(token)
+      .then((liked) => {
+        if (active) setFavorites(liked.map((item) => item.id))
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [token])
 
   useEffect(() => {
     const trimmed = query.trim()
@@ -187,14 +192,32 @@ export const useItemsCatalog = () => {
     [filteredProducts, safePage],
   )
 
-  const toggleFavorite = (id: string) => {
-    setFavorites((current) => {
-      const updated = current.includes(id)
+  const toggleFavorite = async (id: string) => {
+    if (!token) {
+      showToast('お気に入りに登録するにはログインが必要です', 'info')
+      navigate('/login', { state: { from: `/items?${searchParams.toString()}` } })
+      return
+    }
+    const alreadyLiked = favorites.includes(id)
+    setFavorites((current) => (
+      alreadyLiked
         ? current.filter((value) => value !== id)
-        : [...current, id]
-      localStorage.setItem('nook-favorites', JSON.stringify(updated))
-      return updated
-    })
+        : current.includes(id) ? current : [...current, id]
+    ))
+    try {
+      if (alreadyLiked) {
+        await unlikeProduct(id, token)
+      } else {
+        await likeProduct(id, token)
+      }
+    } catch (reason) {
+      setFavorites((current) => (
+        alreadyLiked
+          ? current.includes(id) ? current : [...current, id]
+          : current.filter((value) => value !== id)
+      ))
+      showToast(reason instanceof Error ? reason.message : 'お気に入りの更新に失敗しました', 'error')
+    }
   }
 
   const startConversation = async (item: Product) => {

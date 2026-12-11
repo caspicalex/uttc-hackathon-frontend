@@ -36,6 +36,24 @@ export const getMyProducts = async (token: string) =>
 export const getMyPurchases = async (token: string) =>
   (await apiRequest<ApiProduct[]>('/api/me/purchases', {}, token)).map(mapApiProduct)
 
+export const getMyLikes = async (token: string) =>
+  (await apiRequest<ApiProduct[]>('/api/me/likes', {}, token)).map(mapApiProduct)
+
+export type LikeStatus = {
+  liked: boolean
+  likeCount: number
+}
+
+export const likeProduct = (productId: string, token: string) =>
+  apiRequest<LikeStatus>(`/api/products/${encodeURIComponent(productId)}/like`, {
+    method: 'POST',
+  }, token)
+
+export const unlikeProduct = (productId: string, token: string) =>
+  apiRequest<LikeStatus>(`/api/products/${encodeURIComponent(productId)}/like`, {
+    method: 'DELETE',
+  }, token)
+
 export type ItemComment = {
   id: string
   itemId: string

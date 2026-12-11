@@ -7,19 +7,11 @@ import { createConversation, getMessages, sendMessage as sendConversationMessage
 import type { Conversation, Message } from '../../messages/types'
 import { generateDescription as generateProductDescription, createProduct } from '../../listing/api/listing'
 import { purchaseProduct } from '../../purchase/api/purchase'
-import { getProducts } from '../api/products'
+import { getMyLikes, getProducts, likeProduct, unlikeProduct } from '../api/products'
 import type { Product } from '../types'
 import { sampleProducts } from '../data/sampleProducts'
 import { markConversationRead } from '../../../utils/messageReadState'
-
-const loadInitialFavorites = (): string[] => {
-  try {
-    const saved = JSON.parse(localStorage.getItem('nook-favorites') ?? '[]') as unknown
-    return Array.isArray(saved) && saved.every((id) => typeof id === 'string') ? saved : []
-  } catch {
-    return []
-  }
-}
+import { showToast } from '../../../utils/toast'
 
 export const useBrowseCatalog = () => {
   const navigate = useNavigate()
@@ -28,7 +20,7 @@ export const useBrowseCatalog = () => {
   const [category, setCategory] = useState(() => searchParams.get('category') || 'すべて')
   const [subcategory, setSubcategory] = useState(() => searchParams.get('subcategory') || 'すべて')
   const [query, setQuery] = useState('')
-  const [favorites, setFavorites] = useState<string[]>(loadInitialFavorites)
+  const [favorites, setFavorites] = useState<string[]>([])
   const [sortBy, setSortBy] = useState('new')
   const [dialog, setDialog] = useState<BrowseDialogName | null>(null)
   const [authMode, setAuthMode] = useState<BrowseAuthMode>('register')
@@ -64,6 +56,20 @@ export const useBrowseCatalog = () => {
   }, [])
 
   useEffect(() => {
+    if (!token) {
+      setFavorites([])
+      return
+    }
+    let active = true
+    getMyLikes(token)
+      .then((liked) => {
+        if (active) setFavorites(liked.map((item) => item.id))
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [token])
+
+  useEffect(() => {
     if (!toast) return
     const timeout = window.setTimeout(() => setToast(''), 2800)
     return () => window.clearTimeout(timeout)
@@ -91,14 +97,32 @@ export const useBrowseCatalog = () => {
     setDialog(next)
   }
 
-  const toggleFavorite = (id: string) => {
-    setFavorites((current) => {
-      const updated = current.includes(id)
+  const toggleFavorite = async (id: string) => {
+    if (!token) {
+      showToast('お気に入りに登録するにはログインが必要です', 'info')
+      navigate('/login', { state: { from: '/browse' } })
+      return
+    }
+    const alreadyLiked = favorites.includes(id)
+    setFavorites((current) => (
+      alreadyLiked
         ? current.filter((value) => value !== id)
-        : [...current, id]
-      localStorage.setItem('nook-favorites', JSON.stringify(updated))
-      return updated
-    })
+        : current.includes(id) ? current : [...current, id]
+    ))
+    try {
+      if (alreadyLiked) {
+        await unlikeProduct(id, token)
+      } else {
+        await likeProduct(id, token)
+      }
+    } catch (reason) {
+      setFavorites((current) => (
+        alreadyLiked
+          ? current.includes(id) ? current : [...current, id]
+          : current.filter((value) => value !== id)
+      ))
+      showToast(reason instanceof Error ? reason.message : 'お気に入りの更新に失敗しました', 'error')
+    }
   }
 
   const submitAuth = async (event: FormEvent<HTMLFormElement>) => {

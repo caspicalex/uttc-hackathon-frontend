@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { getMyProducts, getMyPurchases, getProducts } from '../../products/api/products'
+import { getMyLikes, getMyProducts, getMyPurchases, getProducts } from '../../products/api/products'
 import { createConversation } from '../../messages/api/messages'
 import type { Product } from '../../products/types'
-import { clearSession, getFavorites } from '../../../utils/session'
+import { clearSession } from '../../../utils/session'
 import { getProductHistory, type ProductHistoryEntry } from '../../../utils/productHistory'
 import { isApiError } from '../../../utils/apiClient'
 import { showToast } from '../../../utils/toast'
@@ -15,7 +15,7 @@ export const useProfileData = (token: string, userId: string) => {
   const [myProducts, setMyProducts] = useState<Product[]>([])
   const [purchases, setPurchases] = useState<Product[]>([])
   const [allProducts, setAllProducts] = useState<Product[]>([])
-  const [favorites] = useState(() => getFavorites())
+  const [favoriteProducts, setFavoriteProducts] = useState<Product[]>([])
   const [history, setHistory] = useState<ProductHistoryEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [messageBusyId, setMessageBusyId] = useState('')
@@ -29,11 +29,13 @@ export const useProfileData = (token: string, userId: string) => {
     Promise.all([
       getMyProducts(token),
       getMyPurchases(token),
+      getMyLikes(token),
       getProducts(),
-    ]).then(([listed, bought, catalog]) => {
+    ]).then(([listed, bought, liked, catalog]) => {
       if (!active) return
       setMyProducts(listed)
       setPurchases(bought)
+      setFavoriteProducts(liked)
       setAllProducts(catalog)
       setHistory(getProductHistory(userId))
     }).catch((reason: unknown) => {
@@ -56,9 +58,9 @@ export const useProfileData = (token: string, userId: string) => {
     [myProducts],
   )
 
-  const favoriteProducts = useMemo(
-    () => allProducts.filter((product) => favorites.includes(product.id)),
-    [allProducts, favorites],
+  const favorites = useMemo(
+    () => favoriteProducts.map((product) => product.id),
+    [favoriteProducts],
   )
 
   const activeTransactions = useMemo(() => {

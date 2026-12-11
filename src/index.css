@@ -29,6 +29,9 @@
   --color-danger-soft: #f9eae8;
   --color-warning: #ad6224;
   --color-warning-soft: #f8efe2;
+  --color-info: #255b84;
+  --color-info-soft: #e3eff9;
+  --color-info-soft-border: #bdd6ea;
   --color-focus: #d59a50;
   --color-favorite: #c66556;
   --color-backdrop: rgba(20, 30, 23, 0.58);
@@ -97,6 +100,9 @@
   --color-danger-soft: #36201e;
   --color-warning: #d89658;
   --color-warning-soft: #332719;
+  --color-info: #85c1f0;
+  --color-info-soft: #1d3142;
+  --color-info-soft-border: #31506b;
   --color-focus: #e4ad66;
   --color-favorite: #e07c6d;
   --color-backdrop: rgba(8, 13, 10, 0.72);
