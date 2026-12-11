@@ -6,6 +6,7 @@ import { showToast } from '../../../utils/toast'
 import { useApiErrorHandler } from '../../../hooks/useApiErrorHandler'
 import ErrorPage from '../../../pages/ErrorPage'
 import { followUser, getPublicUserProfile, unfollowUser, type PublicUserProfile } from '../api/publicProfile'
+import SellerPolicyBadges from '../components/SellerPolicyBadges'
 import '../profile.css'
 import '../../products/products.css'
 
@@ -144,6 +145,12 @@ const PublicProfilePage = () => {
               <span className="seller-trust-pill">★ 高評価</span>
               <span className="seller-trust-pill">12時間以内返信</span>
               {profile.soldCount > 0 && <span className="seller-trust-pill">取引実績 {profile.soldCount}件</span>}
+              <SellerPolicyBadges
+                noPets={profile.noPets}
+                nonSmoker={profile.nonSmoker}
+                instantBuyPolicy={profile.instantBuyPolicy}
+                priceNegotiationPolicy={profile.priceNegotiationPolicy}
+              />
             </div>
           </section>
 

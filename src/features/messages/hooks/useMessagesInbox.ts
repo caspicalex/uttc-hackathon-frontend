@@ -166,11 +166,13 @@ export const useMessagesInbox = ({ selectedId, productFilter, roleFilter, update
     setError('')
     try {
       const sent = await sendMessageApi(activeConversationId, trimmed, token)
-      setMessages((current) => [...current, sent])
+      const appended = sent.autoReply ? [sent, sent.autoReply] : [sent]
+      const latestId = appended[appended.length - 1].id
+      setMessages((current) => [...current, ...appended])
       setThreads((current) => current.map((thread) => thread.id === activeConversationId
-        ? { ...thread, messages: [...thread.messages, sent] }
+        ? { ...thread, messages: [...thread.messages, ...appended] }
         : thread))
-      markConversationRead(activeConversationId, userId, sent.id)
+      markConversationRead(activeConversationId, userId, latestId)
       return true
     } catch (reason) {
       handleError(reason, '送信できませんでした')

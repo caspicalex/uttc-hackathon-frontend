@@ -79,61 +79,63 @@ const ThreadList = ({
         </div>
       )}
 
-      {loading && <p className="thread-empty">読み込み中…</p>}
-      {!loading && threads.length === 0 && (
-        <div className="thread-empty thread-empty-action">
-          {isSellerEmptyContext ? (
-            <>
-              <p>
-                {productFilter
-                  ? 'この商品への購入希望者からのメッセージはまだありません。問い合わせや購入があるとここに表示されます。'
-                  : '出品商品への購入希望者からのメッセージはまだありません。'}
-              </p>
-              {(productFilter || totalThreadsCount > 0) && (
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => onUpdateParams({ productId: '', role: 'all', conversationId: '' })}
-                >
-                  すべての会話を表示
-                </button>
-              )}
-            </>
-          ) : (
-            <>
-              <p>会話は商品ごとに作成されます。商品を開いただけでは始まらないため、商品一覧の「メッセージする」から出品者に連絡してください。</p>
-              <Link className="secondary-button" to="/browse#items">商品を探す</Link>
-            </>
-          )}
-        </div>
-      )}
+      <div className="thread-list-items">
+        {loading && <p className="thread-empty">読み込み中…</p>}
+        {!loading && threads.length === 0 && (
+          <div className="thread-empty thread-empty-action">
+            {isSellerEmptyContext ? (
+              <>
+                <p>
+                  {productFilter
+                    ? 'この商品への購入希望者からのメッセージはまだありません。問い合わせや購入があるとここに表示されます。'
+                    : '出品商品への購入希望者からのメッセージはまだありません。'}
+                </p>
+                {(productFilter || totalThreadsCount > 0) && (
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => onUpdateParams({ productId: '', role: 'all', conversationId: '' })}
+                  >
+                    すべての会話を表示
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <p>会話は商品ごとに作成されます。商品を開いただけでは始まらないため、商品一覧の「メッセージする」から出品者に連絡してください。</p>
+                <Link className="secondary-button" to="/browse#items">商品を探す</Link>
+              </>
+            )}
+          </div>
+        )}
 
-      {threads.map((thread) => {
-        const item = productMap.get(thread.productId)
-        const isSellerThread = userId === thread.sellerId
-        const otherName = isSellerThread ? thread.buyerName : thread.sellerName
-        const unread = isConversationUnread(thread, userId)
-        return (
-          <button
-            className={`thread-option${thread.id === activeConversationId ? ' selected' : ''}${unread ? ' unread' : ''}`}
-            key={thread.id}
-            onClick={() => onUpdateParams({ conversationId: thread.id })}
-          >
-            <span className="thread-avatar">{otherName.slice(0, 1)}</span>
-            <span className="thread-summary">
-              <strong>
-                {otherName}
-                <em className={`thread-role-badge ${isSellerThread ? 'seller' : 'buyer'}`}>
-                  {isSellerThread ? '出品' : '購入'}
-                </em>
-                {unread && <i className="thread-unread-dot" aria-label="未読" />}
-              </strong>
-              <small>{item?.title ?? '商品'}</small>
-              <small className="thread-last">{thread.messages.at(-1)?.text ?? '会話を始めましょう'}</small>
-            </span>
-          </button>
-        )
-      })}
+        {threads.map((thread) => {
+          const item = productMap.get(thread.productId)
+          const isSellerThread = userId === thread.sellerId
+          const otherName = isSellerThread ? thread.buyerName : thread.sellerName
+          const unread = isConversationUnread(thread, userId)
+          return (
+            <button
+              className={`thread-option${thread.id === activeConversationId ? ' selected' : ''}${unread ? ' unread' : ''}`}
+              key={thread.id}
+              onClick={() => onUpdateParams({ conversationId: thread.id })}
+            >
+              <span className="thread-avatar">{otherName.slice(0, 1)}</span>
+              <span className="thread-summary">
+                <strong>
+                  {otherName}
+                  <em className={`thread-role-badge ${isSellerThread ? 'seller' : 'buyer'}`}>
+                    {isSellerThread ? '出品' : '購入'}
+                  </em>
+                  {unread && <i className="thread-unread-dot" aria-label="未読" />}
+                </strong>
+                <small>{item?.title ?? '商品'}</small>
+                <small className="thread-last">{thread.messages.at(-1)?.text ?? '会話を始めましょう'}</small>
+              </span>
+            </button>
+          )
+        })}
+      </div>
     </aside>
   )
 }

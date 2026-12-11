@@ -1,6 +1,7 @@
 import { apiRequest } from '../../../utils/apiClient'
 import { mapApiProduct, type ApiProduct } from '../../products/api/products'
 import type { Product } from '../../products/types'
+import type { PolicyChoice } from './preferences'
 
 export type PublicUserProfile = {
   id: string
@@ -13,6 +14,10 @@ export type PublicUserProfile = {
   followerCount: number
   followingCount: number
   isFollowing: boolean
+  noPets?: boolean
+  nonSmoker?: boolean
+  instantBuyPolicy?: PolicyChoice
+  priceNegotiationPolicy?: PolicyChoice
   items: Product[]
   createdAt: string
 }

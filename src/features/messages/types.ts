@@ -10,7 +10,9 @@ export type Message = {
   text: string
   createdAt: string
   readAt?: string | null
+  isAiGenerated?: boolean
   reactions?: MessageReaction[]
+  autoReply?: Message | null
 }
 
 export type Conversation = {
@@ -20,5 +22,11 @@ export type Conversation = {
   buyerName: string
   sellerId: string
   sellerName: string
+  buyerOnline?: boolean
+  sellerOnline?: boolean
+  buyerAiAutoReplyEnabled?: boolean
+  sellerAiAutoReplyEnabled?: boolean
+  buyerAiShareScheduleEnabled?: boolean
+  sellerAiShareScheduleEnabled?: boolean
   messages: Message[]
 }

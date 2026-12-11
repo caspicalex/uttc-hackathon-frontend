@@ -28,10 +28,10 @@ src/
   features/
     auth/        # ログイン・新規登録 (AuthPage)
     products/    # ホーム(BrowsePage)・全商品AI検索(ItemsCatalogPage)・詳細(ProductPage)
-    listing/     # 2ステップ出品(SellPage)・価格相場ヒストグラム・AI説明文生成/相談/モデレーション
+    listing/     # 2ステップ出品(SellPage)・9カテゴリ別説明文ワークフロー・価格相場ヒストグラム・AI説明文生成/相談/モデレーション
     purchase/    # 購入完了画面(PurchaseCompletePage)
-    messages/    # DM一覧・チャット・リアクション・既読表示(MessagesPage)
-    profile/     # マイページ(ProfilePage)・公開出品者プロフィール(PublicProfilePage)
+    messages/    # DM一覧・チャット・リアクション・既読表示・離席時AI自動応答・発送ワンプッシュ定型文(MessagesPage)
+    profile/     # マイページ(ProfilePage)・プロフィールバッジ/AI自動応答設定・公開出品者プロフィール(PublicProfilePage)
     chatbot/     # フローティングサイト案内チャットボット(SiteChatbot)
   components/    # BrandLogo, InfoTooltip, PageFrame, HeaderActions, BottomNav, GlobalToast, ErrorBoundary, Icon
   hooks/         # useApiErrorHandler（401/403/404/500 の統一ハンドリング）
@@ -53,7 +53,7 @@ src/
 | `/sell` | `SellPage` | 必要 | 2ステップ出品・価格ヒストグラム・AI補助・モデレーション |
 | `/sell/complete/:id` | `ListingCompletePage` | 必要 | 出品完了画面 |
 | `/purchase/complete/:id` | `PurchaseCompletePage` | 必要 | 購入完了画面・取引DM遷移 |
-| `/messages` | `MessagesPage` | 必要 | 役割タブ・商品別フィルタ・5分ポーリング＋フォーカス時再取得 |
+| `/messages` | `MessagesPage` | 必要 | 役割タブ・商品別フィルタ・max-height内スクロール・5分ポーリング＋フォーカス時再取得・離席時AI案内・発送ワンプッシュ定型文 |
 | `/profile/:tab?` | `ProfilePage` | 必要 | `favorites` / `listings` / `transactions` / `history` / `profile` / `address` / `payment` / `settings` |
 | `/login` , `/register` | `AuthPage` | 不要 | 認証後 `location.state.from` へ自動リダイレクト |
 | `/403` , `/404` , `/500` | `ErrorPage` | 不要 | 異常系フォールバック |
@@ -67,7 +67,7 @@ src/
 | 認証セッション (`token`, `user`) | `sessionStorage` (`nook-token`, `nook-user`) | タブを閉じると自動クリアし共有端末での残留リスクを低減 |
 | お気に入り（いいね） | **MySQL (`likes` テーブル)** | `GET /api/me/likes`, `POST/DELETE /api/products/{id}/like` による楽観的更新＋失敗時ロールバック。ログアウト・別端末でも維持 |
 | 閲覧履歴 | `localStorage` (`nook-history:<userId>`) | ユーザー ID 単位で最大 50 件を軽量保持 |
-| テーマ設定・通知設定 | `localStorage` | 端末ごとの表示嗜好として保持（既読通知設定は DB 永続化） |
+| テーマ設定・通知設定 | `localStorage` | 端末ごとの表示嗜好として保持（既読通知・プロフィールバッジ・DM AI自動応答設定は DB 永続化） |
 
 ---
 

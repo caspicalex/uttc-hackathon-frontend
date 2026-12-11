@@ -1,7 +1,10 @@
 import { apiRequest } from '../../../utils/apiClient'
 import type { Conversation, Message, MessageReaction } from '../types'
 
-type ApiMessage = Omit<Message, 'senderName'> & { senderUsername: string }
+type ApiMessage = Omit<Message, 'senderName' | 'autoReply'> & {
+  senderUsername: string
+  autoReply?: ApiMessage | null
+}
 type ApiConversation = Omit<Conversation, 'buyerName' | 'sellerName' | 'messages'> & {
   buyerUsername: string
   sellerUsername: string
@@ -15,7 +18,9 @@ const mapMessage = (message: ApiMessage): Message => ({
   text: message.text,
   createdAt: message.createdAt,
   readAt: message.readAt ?? null,
+  isAiGenerated: Boolean(message.isAiGenerated),
   reactions: message.reactions ?? [],
+  autoReply: message.autoReply ? mapMessage(message.autoReply) : null,
 })
 
 const mapConversation = (conversation: ApiConversation): Conversation => ({
@@ -25,6 +30,12 @@ const mapConversation = (conversation: ApiConversation): Conversation => ({
   buyerName: conversation.buyerUsername,
   sellerId: conversation.sellerId,
   sellerName: conversation.sellerUsername,
+  buyerOnline: Boolean(conversation.buyerOnline),
+  sellerOnline: Boolean(conversation.sellerOnline),
+  buyerAiAutoReplyEnabled: Boolean(conversation.buyerAiAutoReplyEnabled),
+  sellerAiAutoReplyEnabled: Boolean(conversation.sellerAiAutoReplyEnabled),
+  buyerAiShareScheduleEnabled: Boolean(conversation.buyerAiShareScheduleEnabled),
+  sellerAiShareScheduleEnabled: Boolean(conversation.sellerAiShareScheduleEnabled),
   messages: conversation.messages.map(mapMessage),
 })
 

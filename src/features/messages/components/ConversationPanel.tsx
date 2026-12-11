@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import InfoTooltip from '../../../components/InfoTooltip'
 import type { Conversation, Message, MessageReaction } from '../types'
@@ -7,6 +7,17 @@ import type { RoleFilter } from '../utils/threadSelectors'
 import ConversationEmptyState from './ConversationEmptyState'
 
 const REACTION_EMOJIS = ['👍', '❤️', '😊', '😂', '😮', '🙏'] as const
+
+const SELLER_QUICK_TEMPLATES = [
+  {
+    label: '発送完了を連絡',
+    text: 'お待たせしております。本日、商品を発送いたしました。到着まで今しばらくお待ちください。',
+  },
+  {
+    label: '購入お礼を入力',
+    text: 'この度はご購入いただきありがとうございます。発送準備が整い次第ご連絡いたしますので、今しばらくお待ちください。',
+  },
+] as const
 
 const groupReactions = (reactions: MessageReaction[], userId: string) => {
   const counts = new Map<string, { emoji: string; count: number; reactedByMe: boolean }>()
@@ -61,6 +72,7 @@ const ConversationPanel = ({
 }: Props) => {
   const [draft, setDraft] = useState('')
   const [openPickerId, setOpenPickerId] = useState<string | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -74,14 +86,36 @@ const ConversationPanel = ({
     void onToggleReaction(messageId, emoji)
   }
 
+  const applyQuickTemplate = (text: string) => {
+    setDraft(text)
+    inputRef.current?.focus()
+  }
+
+  const isSeller = Boolean(thread && userId === thread.sellerId)
+  const partnerOnline = thread
+    ? (isSeller ? Boolean(thread.buyerOnline) : Boolean(thread.sellerOnline))
+    : false
+  const partnerAiEnabled = thread
+    ? (isSeller ? Boolean(thread.buyerAiAutoReplyEnabled) : Boolean(thread.sellerAiAutoReplyEnabled))
+    : false
+  const partnerShareSchedule = thread
+    ? (isSeller ? Boolean(thread.buyerAiShareScheduleEnabled) : Boolean(thread.sellerAiShareScheduleEnabled))
+    : false
+
   return (
     <section className="conversation-panel" aria-label="選択中の会話">
       {thread ? (
         <>
           <header className="conversation-header">
             <div>
-              <strong>{userId === thread.sellerId ? thread.buyerName : thread.sellerName}</strong>
-              <small>{userId === thread.sellerId ? 'あなたの出品商品への問い合わせ' : 'この商品についての会話'}</small>
+              <strong className="conversation-partner-name">
+                {isSeller ? thread.buyerName : thread.sellerName}
+                <span className={`presence-pill ${partnerOnline ? 'is-online' : 'is-away'}`}>
+                  <i aria-hidden="true" />
+                  {partnerOnline ? 'オンライン' : '離席中'}
+                </span>
+              </strong>
+              <small>{isSeller ? 'あなたの出品商品への問い合わせ' : 'この商品についての会話'}</small>
             </div>
             {product && <Link to={`/purchase/${product.id}`}>商品を見る ↗</Link>}
           </header>
@@ -90,6 +124,23 @@ const ConversationPanel = ({
             <div><small>商品</small><strong>{product?.title ?? '商品情報を読み込めません'}</strong></div>
             {product && <b>¥{product.price.toLocaleString()}</b>}
           </div>
+          {!partnerOnline && (
+            <div className={`conversation-presence-banner ${partnerAiEnabled ? 'is-ai' : 'is-away'}`} role="status">
+              {partnerAiEnabled ? (
+                <>
+                  <strong>相手は現在離席しているため、AIアシスタントが以下の内容について自動で回答します</strong>
+                  <ul>
+                    {partnerShareSchedule && <li>発送・対応予定日やスケジュール</li>}
+                    {partnerShareSchedule && <li>よくある質問へのご案内</li>}
+                    <li>即購入・値下げ・保管環境などの公開ポリシー</li>
+                    <li>商品情報に関するご質問</li>
+                  </ul>
+                </>
+              ) : (
+                <p>相手は現在離席しているため、オンラインになるのをお待ちください。メッセージはそのまま送信できます。</p>
+              )}
+            </div>
+          )}
           <div className="conversation-messages" aria-live="polite">
             {messages.length === 0
               ? <p className="conversation-intro">商品について気になることや、発送・受け取りの相談をしてみましょう。</p>
@@ -99,8 +150,11 @@ const ConversationPanel = ({
                 const myReaction = message.reactions?.find((r) => r.userId === userId)?.emoji ?? ''
                 const pickerOpen = openPickerId === message.id
                 return (
-                  <article className={`chat-message${isMine ? ' mine' : ''}`} key={message.id}>
-                    <span>{message.senderName}</span>
+                  <article className={`chat-message${isMine ? ' mine' : ''}${message.isAiGenerated ? ' is-ai' : ''}`} key={message.id}>
+                    <span className="chat-sender-label">
+                      {message.senderName}
+                      {message.isAiGenerated && <em className="chat-ai-badge">AI自動応答</em>}
+                    </span>
                     <div className="chat-message-row">
                       <p className="chat-bubble-body">{message.text}</p>
                       {!isMine && (
@@ -175,8 +229,24 @@ const ConversationPanel = ({
                 )
               })}
           </div>
+          {isSeller && (
+            <div className="conversation-quick-templates" role="group" aria-label="定型文ワンプッシュ入力">
+              {SELLER_QUICK_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.label}
+                  type="button"
+                  className="quick-template-chip"
+                  disabled={busy}
+                  onClick={() => applyQuickTemplate(tpl.text)}
+                >
+                  + {tpl.label}
+                </button>
+              ))}
+            </div>
+          )}
           <form className="conversation-form" onSubmit={(event) => void handleSubmit(event)}>
             <input
+              ref={inputRef}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={2000}

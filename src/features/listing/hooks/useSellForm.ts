@@ -8,9 +8,11 @@ import {
   moderateProduct,
   uploadProductImages,
 } from '../api/listing'
-import type { PriceHistogram, ProductDescriptionStyle, ProductModerationResult } from '../api/listing'
+import type { PriceHistogram, ProductModerationResult } from '../api/listing'
 import { isEthicalViolation } from '../utils/moderation'
 import { getSession } from '../../../utils/session'
+import { buildSellerNotesFromPreferences, getUserPreferences } from '../../profile/api/preferences'
+import { buildLabeledWorkflowDetails, buildStructuredDescriptionTemplate } from '../data/descriptionWorkflow'
 
 export type ListingDraft = {
   title: string
@@ -40,8 +42,8 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [aiBusy, setAiBusy] = useState(false)
-  const [style, setStyle] = useState<ProductDescriptionStyle>('friendly')
-  const [characterLimit, setCharacterLimit] = useState<100 | 200 | 300>(100)
+  const [workflowValues, setWorkflowValues] = useState<Record<string, string>>({})
+  const [sellerNotes, setSellerNotes] = useState<string[]>([])
   const [histogram, setHistogram] = useState<PriceHistogram | null>(null)
   const [histogramLoading, setHistogramLoading] = useState(false)
   const [histogramError, setHistogramError] = useState('')
@@ -53,6 +55,17 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
     setFilePreviews(previews)
     return () => previews.forEach((preview) => URL.revokeObjectURL(preview))
   }, [imageFiles])
+
+  useEffect(() => {
+    if (!session?.token) return
+    let active = true
+    getUserPreferences(session.token)
+      .then((prefs) => {
+        if (active) setSellerNotes(buildSellerNotesFromPreferences(prefs))
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [session?.token])
 
   useEffect(() => {
     if (!draft.category) {
@@ -80,6 +93,27 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
       : { ...current, [field]: value })
   }
 
+  const updateWorkflowValue = (key: string, value: string) => {
+    setWorkflowValues((current) => ({ ...current, [key]: value }))
+  }
+
+  const applyWorkflowTemplate = () => {
+    if (!draft.title.trim() || !draft.category) {
+      setError('先に商品名とカテゴリを入力してください')
+      return
+    }
+    setError('')
+    const text = buildStructuredDescriptionTemplate({
+      title: draft.title,
+      category: draft.category,
+      subcategory: draft.subcategory,
+      condition: draft.condition,
+      values: workflowValues,
+      sellerNotes,
+    })
+    updateDraft('description', text)
+  }
+
   const generateProductDescription = async () => {
     if (!draft.title.trim() || !draft.category) {
       setError('先に商品名とカテゴリを入力してください')
@@ -92,12 +126,14 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
         navigate('/login', { state: { from: '/sell' } })
         return
       }
+      const details = buildLabeledWorkflowDetails(draft.category, draft.subcategory, workflowValues)
       const result = await generateDescription({
         title: draft.title,
         category: draft.category,
+        subcategory: draft.subcategory,
         condition: draft.condition,
-        style,
-        characterLimit,
+        details,
+        sellerNotes,
       }, session.token)
       try {
         const check = await moderateProduct({
@@ -198,8 +234,10 @@ export const useSellForm = (session: ReturnType<typeof getSession>) => {
     busy,
     error,
     aiBusy,
-    style, setStyle,
-    characterLimit, setCharacterLimit,
+    workflowValues,
+    updateWorkflowValue,
+    sellerNotes,
+    applyWorkflowTemplate,
     histogram, histogramLoading, histogramError,
     moderation,
     submit,

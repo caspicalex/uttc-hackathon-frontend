@@ -17,22 +17,23 @@ export const createProduct = async (input: Partial<Product>, token: string) =>
     }),
   }, token))
 
-export type ProductDescriptionStyle = 'friendly' | 'simple' | 'polite'
-
 export const generateDescription = (input: {
   title: string
   category: string
+  subcategory?: string
   condition: string
-  style?: ProductDescriptionStyle
-  characterLimit?: 100 | 200 | 300
+  details?: Record<string, string>
+  sellerNotes?: string[]
 }, token: string) => apiRequest<{ description: string }>('/api/ai/description', {
   method: 'POST',
   body: JSON.stringify({
     title: input.title,
     category: input.category,
+    subcategory: input.subcategory ?? '',
     quality: input.condition,
-    style: input.style ?? 'friendly',
-    characterLimit: input.characterLimit ?? 100,
+    style: 'structured',
+    details: input.details ?? {},
+    sellerNotes: input.sellerNotes ?? [],
   }),
 }, token)
 

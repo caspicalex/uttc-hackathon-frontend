@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { PublicUserProfile } from '../../profile/api/publicProfile'
+import SellerPolicyBadges from '../../profile/components/SellerPolicyBadges'
 import type { ItemComment } from '../api/products'
 import type { Product } from '../types'
 
@@ -123,6 +124,12 @@ const ProductDetailSections = ({
               <>
                 <span className="seller-trust-pill">出品数 {sellerProfile.listingCount}</span>
                 <span className="seller-trust-pill">フォロワー {sellerProfile.followerCount}</span>
+                <SellerPolicyBadges
+                  noPets={sellerProfile.noPets}
+                  nonSmoker={sellerProfile.nonSmoker}
+                  instantBuyPolicy={sellerProfile.instantBuyPolicy}
+                  priceNegotiationPolicy={sellerProfile.priceNegotiationPolicy}
+                />
               </>
             )}
           </div>
