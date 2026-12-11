@@ -1,9 +1,9 @@
-# # sotto. Docs for experts (Frontend)
+# sotto. Docs for experts (Frontend)
 
 本ドキュメントは `sotto.` フロントエンド（React 19 + TypeScript + Vite）のディレクトリ構成、ルーティング、状態管理、デザインシステム、AI検索スコアリング、およびデプロイ構成を記録したものです。
 
 **関連ドキュメント**
-- バックエンド API / DB / AI 仕様：別リポジトリ `backend/docs/`（`api_spec.md`, `backend_spec.md`, `db_spec.md`, `ai_spec.md`）を参照
+- バックエンド API / DB / AI 仕様：別リポジトリ `backend/docs/engineering/`（`api_spec.md`, `backend_spec.md`, `db_spec.md`, `ai_spec.md`）を参照
 
 ---
 
@@ -33,7 +33,7 @@ src/
     messages/    # DM一覧・チャット・リアクション・既読表示(MessagesPage)
     profile/     # マイページ(ProfilePage)・公開出品者プロフィール(PublicProfilePage)
     chatbot/     # フローティングサイト案内チャットボット(SiteChatbot)
-  components/    # PageFrame, HeaderActions, BottomNav, GlobalToast, ErrorBoundary, Icon
+  components/    # BrandLogo, InfoTooltip, PageFrame, HeaderActions, BottomNav, GlobalToast, ErrorBoundary, Icon
   hooks/         # useApiErrorHandler（401/403/404/500 の統一ハンドリング）
   utils/         # apiClient, session, productHistory, messageReadState, theme, toast
   styles/        # breakpoints.css（タブレット・モバイル境界定義）

@@ -21,4 +21,4 @@ Backend のレポジトリは[コチラ](https://github.com/caspicalex/uttc-hack
 | パッケージ管理 | pnpm 12 |
 | ホスティング / CI | Vercel (`vercel.json` SPA リライト) / GitHub Actions (`.github/workflows/ci.yml`) |
 
-詳細なディレクトリ構成・ルーティング・状態管理・デザインシステム規約は [`docs/frontend_spec.md`](./docs/frontend_spec.md) を参照してください。
+詳細なディレクトリ構成・ルーティング・状態管理・デザインシステム規約は [`docs/README.md`](./docs/README.md) を参照してください。
