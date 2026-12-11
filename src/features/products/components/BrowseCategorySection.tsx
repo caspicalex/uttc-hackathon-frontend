@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import Icon from '../../../components/Icon'
 import { listingCategoryIcons } from '../../../components/icons'
 import { browseCategoryItems, getSubcategories } from '../data/categories'
@@ -16,12 +17,17 @@ const BrowseCategorySection = ({
   onSelectSubcategory,
 }: Props) => {
   const subcategories = getSubcategories(selectedCategory)
+  const itemsLink = selectedCategory !== 'すべて'
+    ? `/items?category=${encodeURIComponent(selectedCategory)}${selectedSubcategory !== 'すべて' ? `&subcategory=${encodeURIComponent(selectedSubcategory)}` : ''}`
+    : '/items'
 
   return (
     <section className="category-section" aria-label="カテゴリ">
       <div className="category-heading">
         <div><span className="section-kicker">EXPLORE BY CATEGORY</span><h2>カテゴリから探す</h2></div>
-        <span className="category-hint">気になるカテゴリを選んでください <Icon name="arrow" size={16} /></span>
+        <Link className="view-all" to={itemsLink}>
+          {selectedCategory !== 'すべて' ? `「${selectedCategory}」をすべて見る` : '全商品・AI検索へ'} <Icon name="arrow" size={16} />
+        </Link>
       </div>
       <div className="category-list">
         {browseCategoryItems.map(({ value, iconKey, className }) => (

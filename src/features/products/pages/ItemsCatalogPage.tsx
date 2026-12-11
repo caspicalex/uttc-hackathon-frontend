@@ -4,7 +4,7 @@ import Icon from '../../../components/Icon'
 import PageFrame from '../../../components/PageFrame'
 import { createConversation } from '../../messages/api/messages'
 import { purchaseProduct } from '../../purchase/api/purchase'
-import { getProducts, searchProductsWithAI, type AISearchIntent } from '../api/products'
+import { getProducts, searchProductsWithAI, type AISearchIntent, type AISearchRefinement } from '../api/products'
 import BrowseProductGrid from '../components/BrowseProductGrid'
 import { browseCategoryItems, getSubcategories } from '../data/categories'
 import { sampleProducts } from '../data/sampleProducts'
@@ -86,9 +86,11 @@ const ItemsCatalogPage = () => {
   const [backendError, setBackendError] = useState('')
   const [aiIntent, setAiIntent] = useState<AISearchIntent | null>(null)
   const [aiSearching, setAiSearching] = useState(false)
+  const [refinements, setRefinements] = useState<AISearchRefinement[]>([])
 
   useEffect(() => {
     setDraftQuery(query)
+    setRefinements([])
   }, [query])
 
   useEffect(() => {
@@ -117,7 +119,7 @@ const ItemsCatalogPage = () => {
     }
     let active = true
     setAiSearching(true)
-    searchProductsWithAI(trimmed)
+    searchProductsWithAI(trimmed, refinements)
       .then((intent) => {
         if (active) setAiIntent(intent)
       })
@@ -128,7 +130,7 @@ const ItemsCatalogPage = () => {
         if (active) setAiSearching(false)
       })
     return () => { active = false }
-  }, [query])
+  }, [query, refinements])
 
   const updateParams = (updates: Record<string, string | null>) => {
     const next = new URLSearchParams(searchParams)
@@ -238,9 +240,9 @@ const ItemsCatalogPage = () => {
 
   return (
     <PageFrame
-      eyebrow="AI SEARCH & CATALOG"
+      eyebrow="CATALOG"
       title={query ? `「${query}」の検索結果` : 'すべての商品'}
-      description="「服」「3000円以下のプレゼント」のような自然な言葉でも、AIが意図を理解して関連度の高い順に表示します。"
+      description="「3000円以下の服」のような言葉でも、AIが意図を理解して関連度の高い順に表示します。"
     >
       <div className="catalog-stack">
         <section className="page-card catalog-controls" aria-label="商品検索と絞り込み">
@@ -277,6 +279,24 @@ const ItemsCatalogPage = () => {
               ) : aiIntent && (
                 <div className="ai-search-summary">
                   <p>{aiIntent.summary}</p>
+                  {refinements.length > 0 && (
+                    <div className="ai-refinement-history" aria-label="選択済みの絞り込み条件">
+                      {refinements.map((ref, idx) => (
+                        <button
+                          key={`${ref.question}-${idx}`}
+                          type="button"
+                          className="ai-refinement-chip"
+                          title="クリックしてこの条件を解除"
+                          onClick={() => {
+                            setRefinements((current) => current.slice(0, idx))
+                            updateParams({ page: '1' })
+                          }}
+                        >
+                          ✓ {ref.answer} ×
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {(aiIntent.categories.length > 0 || aiIntent.keywords.length > 0) && (
                     <div className="ai-search-tags">
                       {aiIntent.categories.map((c) => <span key={`cat-${c}`}>{c}</span>)}
@@ -284,6 +304,27 @@ const ItemsCatalogPage = () => {
                       {aiIntent.maxPrice != null && <span>¥{aiIntent.maxPrice.toLocaleString()}以下</span>}
                       {aiIntent.minPrice != null && <span>¥{aiIntent.minPrice.toLocaleString()}以上</span>}
                       {aiIntent.keywords.slice(0, 6).map((k) => <span key={`kw-${k}`}>#{k}</span>)}
+                    </div>
+                  )}
+                  {aiIntent.followUp && (
+                    <div className="ai-followup-box">
+                      <p className="ai-followup-question">{aiIntent.followUp.question}</p>
+                      <div className="ai-followup-options" role="group" aria-label={aiIntent.followUp.question}>
+                        {aiIntent.followUp.options.map((option) => (
+                          <button
+                            key={option}
+                            type="button"
+                            className="ai-followup-option"
+                            onClick={() => {
+                              const question = aiIntent.followUp?.question ?? ''
+                              setRefinements((current) => [...current, { question, answer: option }])
+                              updateParams({ page: '1' })
+                            }}
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>
